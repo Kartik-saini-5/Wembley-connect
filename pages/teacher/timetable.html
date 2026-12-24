@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Teacher Timetable</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="teacher">
+  <div class="mobile-shell" style="max-width:820px">
+    <div data-component="navbar" data-portal="teacher" data-title="My Timetable" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Timetable…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="teacher"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=9"></script>
+  <script src="../../js/components/modal.js?v=9"></script>
+  <script src="../../js/components/navbar.js?v=9"></script>
+  <script src="../../js/components/bottom-nav.js?v=9"></script>
+  <script src="../../js/teacher/timetable.js?v=9"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      var DEFAULT_TIMETABLE = {
+        Mon: [
+          { period: 1, time: '8:00–8:45', cls: 'Class 10-A', subject: 'Mathematics', room: 'Room 204' },
+          { period: 2, time: '8:45–9:30', cls: 'Class 12-A Science', subject: 'Mathematics', room: 'Room 301' },
+          { period: 3, time: '9:45–10:30', cls: 'Class 9-B', subject: 'Mathematics', room: 'Room 108' },
+          { period: 4, time: '10:30–11:15', cls: 'Free Period / Prep', subject: '—', room: 'Staff Room' },
+          { period: 5, time: '11:30–12:15', cls: 'Class 8-A', subject: 'Mathematics', room: 'Room 102' }
+        ],
+        Tue: [
+          { period: 1, time: '8:00–8:45', cls: 'Class 10-A', subject: 'Mathematics', room: 'Room 204' },
+          { period: 2, time: '8:45–9:30', cls: 'Class 9-B', subject: 'Mathematics', room: 'Room 108' },
+          { period: 3, time: '9:45–10:30', cls: 'Class 8-A', subject: 'Mathematics', room: 'Room 102' }
+        ],
+        Wed: [
+          { period: 1, time: '8:00–8:45', cls: 'Class 9-B', subject: 'Mathematics', room: 'Room 108' },
+          { period: 2, time: '8:45–9:30', cls: 'Class 10-A', subject: 'Mathematics', room: 'Room 204' }
+        ],
+        Thu: [
+          { period: 1, time: '8:00–8:45', cls: 'Class 12-A Science', subject: 'Mathematics', room: 'Room 301' },
+          { period: 2, time: '8:45–9:30', cls: 'Class 10-A', subject: 'Mathematics', room: 'Room 204' }
+        ],
+        Fri: [
+          { period: 1, time: '8:00–8:45', cls: 'Class 8-A', subject: 'Mathematics', room: 'Room 102' },
+          { period: 2, time: '8:45–9:30', cls: 'Class 10-A', subject: 'Mathematics', room: 'Room 204' }
+        ],
+        Sat: [
+          { period: 1, time: '8:00–8:45', cls: 'Class 10-A', subject: 'Mathematics', room: 'Room 204' }
+        ]
+      };
+
+      if (!global.TeacherTimetable) {
+        global.TeacherTimetable = {
+          mount: function (root) {
+            if (!root) return;
+            var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            var activeDay = 'Tue';
+
+            function render() {
+              var slots = DEFAULT_TIMETABLE[activeDay] || [];
+              root.innerHTML =
+                '<div class="page-header"><div><h1 class="page-title">My Timetable</h1><p class="page-subtitle">Mr. Verma · Mathematics</p></div></div>' +
+                '<div class="pill-row">' + days.map(function (d) { return '<button type="button" class="pill ' + (activeDay === d ? 'active' : '') + '" data-day="' + d + '">' + d + '</button>'; }).join('') + '</div>' +
+                '<div class="card">' + slots.map(function (s) {
+                  return '<div class="period-card"><div class="period-time">' + esc(s.time) + '<br>Period ' + s.period + '</div>' +
+                    '<div><div class="period-subject">' + esc(s.cls) + ' · ' + esc(s.subject) + '</div><div class="period-meta">' + esc(s.room) + '</div></div></div>';
+                }).join('') + '</div>';
+              var pills = root.querySelectorAll('[data-day]');
+              for (var i = 0; i < pills.length; i++) {
+                (function (b) { b.addEventListener('click', function () { activeDay = b.getAttribute('data-day'); render(); }); })(pills[i]);
+              }
+            }
+            render();
+          }
+        };
+      }
+
+      window.addEventListener('load', function () {
+        try {
+          if (global.Navbar) { Navbar.initTheme(); Navbar.mountAll(); Navbar.setUser({ fullName: 'Mr. Verma' }); }
+          if (global.BottomNav) BottomNav.mountAll();
+          document.addEventListener('wembley:logout', function () {
+            if (global.Modal) Modal.confirm({ title: 'Log out?', message: 'Teacher login par wapas jayenge.', confirmText: 'Log out', danger: true, onConfirm: function () { window.location.href = '../auth/teacher-login.html'; } });
+          });
+          global.TeacherTimetable.mount(document.getElementById('page-content'));
+        } catch (err) {
+          var el = document.getElementById('boot-status'); if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

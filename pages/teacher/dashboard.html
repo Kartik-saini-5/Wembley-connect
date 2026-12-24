@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Teacher Dashboard</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="teacher">
+  <div class="mobile-shell" style="max-width:820px">
+    <div data-component="navbar" data-portal="teacher" data-title="Teacher Portal" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Teacher Dashboard…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="teacher"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=13"></script>
+  <script src="../../js/components/modal.js?v=13"></script>
+  <script src="../../js/core/permissions.js?v=13"></script>
+  <script src="../../js/components/navbar.js?v=13"></script>
+  <script src="../../js/components/bottom-nav.js?v=13"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var ROSTER_KEY = 'wc_class_roster_v1';
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      var CLASSES = [
+        { id: '10-A', cls: 'Class 10', section: 'A', subject: 'Mathematics', room: 'Room 204' },
+        { id: '9-B', cls: 'Class 9', section: 'B', subject: 'Mathematics', room: 'Room 108' },
+        { id: '8-A', cls: 'Class 8', section: 'A', subject: 'Mathematics', room: 'Room 102' },
+        { id: '12-A', cls: 'Class 12 (Science)', section: 'A', subject: 'Mathematics', room: 'Room 301' }
+      ];
+
+      var DEFAULT_ROSTERS = {
+        '10-A': [{ roll: '01', name: 'Aarav Sharma' }, { roll: '02', name: 'Ananya Verma' }, { roll: '03', name: 'Kabir Singh' }, { roll: '04', name: 'Diya Gupta' }],
+        '9-B': [{ roll: '01', name: 'Dev Malhotra' }, { roll: '02', name: 'Isha Singh' }, { roll: '03', name: 'Karan Chaudhary' }],
+        '8-A': [{ roll: '01', name: 'Aditi Rao' }, { roll: '02', name: 'Harsh Vardhan' }],
+        '12-A': [{ roll: '01', name: 'Aman Verma' }, { roll: '02', name: 'Bhavya Kapoor' }]
+      };
+
+      function loadRosters() {
+        var parsed = null;
+        try { var raw = localStorage.getItem(ROSTER_KEY); if (raw) parsed = JSON.parse(raw); } catch (e) {}
+        var base = JSON.parse(JSON.stringify(DEFAULT_ROSTERS));
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(base).forEach(function (k) { if (Array.isArray(parsed[k])) base[k] = parsed[k]; });
+        }
+        try { localStorage.setItem(ROSTER_KEY, JSON.stringify(base)); } catch (e) {}
+        return base;
+      }
+
+      if (!global.WCAttendanceAuthority) {
+        var AUTH_KEY = 'wc_attendance_authority_v1';
+        var DEFAULT_AUTH = { 'TCH-0012': ['10-A', '9-B'], 'TCH-0018': ['10-A'], 'TCH-0020': ['12-A'], 'TCH-0021': ['9-B'] };
+        global.WCAttendanceAuthority = {
+          getTeacherClasses: function (tid) {
+            var map = null;
+            try { map = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) {}
+            if (!map) { map = DEFAULT_AUTH; try { localStorage.setItem(AUTH_KEY, JSON.stringify(map)); } catch (e) {} }
+            return Array.isArray(map[tid]) ? map[tid] : [];
+          },
+          isAuthorized: function (tid, cid) {
+            return global.WCAttendanceAuthority.getTeacherClasses(tid).indexOf(cid) !== -1;
+          }
+        };
+      }
+
+      function getPublished() {
+        try { var raw = localStorage.getItem('wc_teacher_publishing_v1'); if (raw) return JSON.parse(raw); } catch (e) {}
+        return [
+          { id: 1, cls: 'Class 10', section: 'A', subject: 'Mathematics', type: 'Homework', title: 'Exercise 5.2 Q9–Q15', date: '16 Dec 2025' }
+        ];
+      }
+
+      window.addEventListener('load', function () {
+        try {
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession) ? global.WCRoleGuard.getSession()
+            : (global.Navbar && global.Navbar.getSession ? global.Navbar.getSession() : null);
+          var teacherId = session && session.loginId ? session.loginId : 'TCH-0012';
+          var authIds = global.WCAttendanceAuthority.getTeacherClasses(teacherId);
+          var rosters = loadRosters();
+
+          if (global.Navbar && global.Navbar.setUser) {
+            global.Navbar.setUser({ fullName: (session && session.name) ? session.name : 'Mr. Verma', roleLabel: teacherId });
+          }
+
+          var root = document.getElementById('page-content');
+          var published = getPublished().slice(0, 4);
+          var authorizedCount = CLASSES.filter(function (c) { return authIds.indexOf(c.id) !== -1; }).length;
+
+          root.innerHTML =
+            '<section class="teacher-hero">' +
+              '<div class="avatar">MV</div>' +
+              '<div>' +
+                '<div class="teacher-hero-name">Mr. Verma</div>' +
+                '<div class="teacher-hero-meta">Mathematics · Employee ID ' + esc(teacherId) + '</div>' +
+                '<div class="teacher-hero-meta">Wembley Academy, Khatauli · Nursery to Class 12</div>' +
+              '</div>' +
+            '</section>' +
+
+            '<div class="teacher-stats">' +
+              '<div class="teacher-stat"><div class="teacher-stat-val">' + CLASSES.length + '</div><div class="teacher-stat-label">Assigned Classes</div></div>' +
+              '<div class="teacher-stat"><div class="teacher-stat-val">' + authorizedCount + '</div><div class="teacher-stat-label">Attendance Authority</div></div>' +
+              '<div class="teacher-stat"><div class="teacher-stat-val">94%</div><div class="teacher-stat-label">Avg Attendance</div></div>' +
+            '</div>' +
+
+            '<div class="section-title">Quick Actions</div>' +
+            '<div class="teacher-actions-grid">' +
+              '<a class="teacher-action-card" href="attendance.html">' +
+                '<div class="teacher-action-icon"><svg class="icon"><use href="#icon-attendance"></use></svg></div>' +
+                '<div class="teacher-action-title">Mark Attendance</div>' +
+                '<div class="teacher-action-sub">Add students & mark attendance</div>' +
+              '</a>' +
+              '<a class="teacher-action-card" href="academic-publishing.html">' +
+                '<div class="teacher-action-icon"><svg class="icon"><use href="#icon-homework"></use></svg></div>' +
+                '<div class="teacher-action-title">Publish Homework / Diary</div>' +
+                '<div class="teacher-action-sub">Classwork, homework & study material</div>' +
+              '</a>' +
+              '<a class="teacher-action-card" href="class-management.html">' +
+                '<div class="teacher-action-icon"><svg class="icon"><use href="#icon-users"></use></svg></div>' +
+                '<div class="teacher-action-title">Class Management</div>' +
+                '<div class="teacher-action-sub">Students, roster & Class Notice Board 1</div>' +
+              '</a>' +
+              '<a class="teacher-action-card" href="../staff/staff-connect.html">' +
+                '<div class="teacher-action-icon"><svg class="icon"><use href="#icon-chat"></use></svg></div>' +
+                '<div class="teacher-action-title">Staff Connect</div>' +
+                '<div class="teacher-action-sub">Private staff communication</div>' +
+              '</a>' +
+            '</div>' +
+
+            '<div class="card mb-4">' +
+              '<div class="card-header"><div class="card-title">My Assigned Classes</div><a class="link text-xs" href="class-management.html">Manage</a></div>' +
+              CLASSES.map(function (c) {
+                var authorized = authIds.indexOf(c.id) !== -1;
+                var count = (rosters[c.id] && rosters[c.id].length) || 0;
+                return '<div class="list-item">' +
+                  '<div class="list-item-icon"><svg class="icon"><use href="#icon-users"></use></svg></div>' +
+                  '<div class="list-item-content">' +
+                    '<div class="list-item-title">' + esc(c.cls) + '-' + esc(c.section) + ' · ' + esc(c.subject) + '</div>' +
+                    '<div class="list-item-subtitle">' + count + ' students · ' + esc(c.room) + ' · Attendance: ' + (authorized ? 'Authorized' : 'Not authorized') + '</div>' +
+                  '</div>' +
+                  (authorized
+                    ? '<a class="btn btn-outline btn-sm" href="attendance.html?class=' + encodeURIComponent(c.id) + '">Attend</a>'
+                    : '<span class="badge badge-neutral">No Authority</span>') +
+                '</div>';
+              }).join('') +
+            '</div>' +
+
+            '<div class="card mb-4">' +
+              '<div class="card-header"><div class="card-title">Today\'s Schedule</div><span class="badge badge-primary">Tue</span></div>' +
+              '<div class="schedule-item"><div class="schedule-time">8:00 – 8:45</div><div><div class="schedule-title">Class 10-A · Mathematics</div><div class="schedule-sub">Room 204 · Period 1</div></div></div>' +
+              '<div class="schedule-item"><div class="schedule-time">9:45 – 10:30</div><div><div class="schedule-title">Class 9-B · Mathematics</div><div class="schedule-sub">Room 108 · Period 3</div></div></div>' +
+              '<div class="schedule-item"><div class="schedule-time">11:30 – 12:15</div><div><div class="schedule-title">Class 8-A · Mathematics</div><div class="schedule-sub">Room 102 · Period 5</div></div></div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              '<div class="card-header"><div class="card-title">Recently Published</div><a class="link text-xs" href="academic-publishing.html">Open</a></div>' +
+              published.map(function (p) {
+                return '<div class="schedule-item">' +
+                  '<div class="schedule-time">' + esc(p.date) + '</div>' +
+                  '<div><div class="schedule-title">' + esc(p.cls) + '-' + esc(p.section) + ' · ' + esc(p.type) + '</div>' +
+                  '<div class="schedule-sub">' + esc(p.title) + '</div></div>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+
+          if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+
+          document.addEventListener('wembley:logout', function () {
+            if (global.Modal) {
+              global.Modal.confirm({
+                title: 'Log out of Teacher Portal?', message: 'You will be returned to the Teacher login screen.',
+                confirmText: 'Log out', danger: true,
+                onConfirm: function () { window.location.href = '../auth/teacher-login.html'; }
+              });
+            } else window.location.href = '../auth/teacher-login.html';
+          });
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>
