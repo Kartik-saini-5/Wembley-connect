@@ -1,0 +1,272 @@
+/* ============================================================
+   WEMBLEY CONNECT — RESPONSIVE & MOBILE FIXES
+   ============================================================ */
+
+/* ---------- Tablet / Large Mobile ---------- */
+@media (max-width: 900px) {
+  .admin-content .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .admin-content .grid-3,
+  .admin-content .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Mobile (<= 767px) ---------- */
+@media (max-width: 767px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .grid-3, .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid {
+    gap: 12px;
+  }
+
+  .form-row, .form-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Admin layout tightening */
+  .admin-content {
+    padding: 12px;
+  }
+  .admin-hero {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .admin-hero-title {
+    font-size: 1.2rem;
+  }
+  .admin-hero-date {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* KPI cards: 2 compact columns */
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 12px 13px;
+    border-radius: 14px;
+  }
+  .kpi-top {
+    margin-bottom: 6px;
+  }
+  .kpi-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .kpi-value {
+    font-size: 1.4rem;
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+  .kpi-delta {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  /* Charts: prevent overflow */
+  .chart-bars,
+  .sd-bars {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    height: 146px;
+  }
+  .chart-track,
+  .sd-bar-track {
+    max-width: 100%;
+    height: 96px;
+  }
+  .chart-pct,
+  .chart-label,
+  .sd-bar-pct,
+  .sd-bar-month {
+    font-size: 11px;
+  }
+
+  /* Donut + legend stacking */
+  .donut-wrap {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .donut-wrap .flex-1 {
+    width: 100%;
+    min-width: 0;
+  }
+  .donut {
+    width: 116px;
+    height: 116px;
+  }
+  .donut::before {
+    inset: 12px;
+  }
+  .donut-center {
+    font-size: 1.2rem;
+  }
+
+  /* Buttons inside grids should wrap nicely */
+  .admin-content .btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  /* Pending substitution / list items wrap text instead of ellipsis */
+  [data-portal="admin"] .list-item-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.3;
+  }
+
+  /* Tables become stacked cards */
+  .table-wrap[data-mobile-cards="true"] {
+    background: transparent;
+    border: none;
+  }
+  .table-wrap[data-mobile-cards="true"] .data-table thead {
+    display: none;
+  }
+  .table-wrap[data-mobile-cards="true"] .data-table tbody tr {
+    display: block;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+  .table-wrap[data-mobile-cards="true"] .data-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--color-border);
+    font-size: var(--fs-sm);
+    text-align: right;
+  }
+  .table-wrap[data-mobile-cards="true"] .data-table tbody td:last-child {
+    border-bottom: none;
+  }
+  .table-wrap[data-mobile-cards="true"] .data-table tbody td::before {
+    content: attr(data-label);
+    font-weight: var(--fw-semibold);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+    text-align: left;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 380px) {
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-value {
+    font-size: 1.25rem;
+  }
+  .chart-bars,
+  .sd-bars {
+    gap: 4px;
+  }
+  .chart-track,
+  .sd-bar-track {
+    height: 86px;
+  }
+}
+
+/* ---------- Tablet & up ---------- */
+@media (min-width: 768px) {
+  .modal-overlay {
+    align-items: center;
+    padding: var(--space-4);
+  }
+  .modal {
+    border-radius: var(--radius-lg);
+    max-height: 85vh;
+  }
+  .modal-footer .btn {
+    flex: 0 0 auto;
+  }
+  .toast-container {
+    left: auto;
+    right: var(--space-4);
+    transform: none;
+  }
+  .page-container {
+    padding: var(--space-6);
+  }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 1024px) {
+  .grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bottom-nav {
+    display: none;
+  }
+  .mobile-shell {
+    padding-bottom: 24px;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  .navbar, .sidebar, .bottom-nav, .toast-container, .no-print {
+    display: none !important;
+  }
+  .has-sidebar .app-main {
+    margin-left: 0 !important;
+  }
+  body {
+    background: #FFFFFF;
+    color: #000000;
+  }
+  .card, .table-wrap {
+    box-shadow: none;
+    border-color: #CBD5E1;
+  }
+  .page-container, .admin-content {
+    padding: 0;
+  }
+}

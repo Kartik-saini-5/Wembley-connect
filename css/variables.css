@@ -1,0 +1,365 @@
+/* ============================================================
+   WEMBLEY CONNECT — DESIGN TOKENS + 3 PREMIUM THEMES
+   Classic Wembley | Maroon Burgundy | Black & Gold
+   ============================================================ */
+
+:root {
+  --navy-900: #08162B;
+  --navy-800: #0F203C;
+  --navy-700: #1B3358;
+  --orange-500: #F59E0B;
+  --orange-600: #D97706;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065F46;
+  --purple-600: #7C3AED;
+  --purple-700: #6D28D9;
+
+  /* Maroon / Gold palette */
+  --maroon-950: #1F0408;
+  --maroon-900: #2E070D;
+  --maroon-800: #4A0E17;
+  --maroon-700: #6B131F;
+  --maroon-600: #861B29;
+  --gold-300: #F6E27A;
+  --gold-400: #E5C158;
+  --gold-500: #D4AF37;
+  --gold-600: #AA7C11;
+  --ivory: #FBF4EE;
+  --obsidian-950: #070709;
+  --obsidian-900: #0E0E12;
+  --obsidian-800: #16161C;
+
+  --color-primary: var(--navy-800);
+  --color-primary-hover: var(--navy-700);
+  --color-primary-soft: #E8EEF7;
+  --color-accent: var(--orange-500);
+  --color-accent-hover: var(--orange-600);
+  --color-accent-soft: #FEF3C7;
+  --color-on-primary: #FFFFFF;
+  --color-emerald-800: var(--emerald-800);
+
+  --color-bg: #F4F6F9;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F1F5F9;
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-text: #0F172A;
+  --color-text-muted: #64748B;
+  --color-text-subtle: #94A3B8;
+
+  --color-success: #15803D;
+  --color-success-soft: #DCFCE7;
+  --color-warning: #D97706;
+  --color-warning-soft: #FEF3C7;
+  --color-danger: #B91C1C;
+  --color-danger-soft: #FEE2E2;
+  --color-info: #1D4ED8;
+  --color-info-soft: #DBEAFE;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2rem;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 3px rgba(15, 32, 60, 0.06);
+  --shadow-md: 0 4px 14px rgba(15, 32, 60, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 32, 60, 0.14);
+  --shadow-focus: 0 0 0 3px rgba(245, 158, 11, 0.35);
+
+  --navbar-height: 60px;
+  --bottom-nav-height: 64px;
+  --sidebar-width: 248px;
+  --mobile-max-width: 480px;
+
+  --z-sidebar: 40;
+  --z-navbar: 50;
+  --z-bottom-nav: 50;
+  --z-overlay: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+}
+
+/* ---------- STUDENT PORTAL ---------- */
+[data-portal="student"] {
+  --color-primary: var(--navy-800);
+  --color-primary-hover: var(--navy-700);
+  --color-primary-soft: #E8EEF7;
+  --color-accent: #F59E0B;
+  --color-accent-hover: #D97706;
+  --color-accent-soft: #FEF3C7;
+  --color-on-primary: #FFFFFF;
+  --shadow-focus: 0 0 0 3px rgba(245, 158, 11, 0.35);
+}
+
+/* ---------- TEACHER PORTAL ---------- */
+[data-portal="teacher"] {
+  --color-primary: var(--emerald-600);
+  --color-primary-hover: var(--emerald-700);
+  --color-primary-soft: #D1FAE5;
+  --color-accent: var(--emerald-700);
+  --color-accent-hover: var(--emerald-800);
+  --color-accent-soft: #D1FAE5;
+  --color-on-primary: #FFFFFF;
+  --shadow-focus: 0 0 0 3px rgba(5, 150, 105, 0.35);
+}
+
+/* ---------- ADMIN PORTAL (Classic) ---------- */
+[data-portal="admin"] {
+  --color-primary: var(--navy-800);
+  --color-primary-hover: var(--navy-700);
+  --color-primary-soft: #E8EEF7;
+  --color-accent: var(--purple-600);
+  --color-accent-hover: var(--purple-700);
+  --color-accent-soft: #EDE9FE;
+  --color-on-primary: #FFFFFF;
+  --shadow-focus: 0 0 0 3px rgba(124, 58, 237, 0.35);
+}
+
+/* ============================================================
+   PORTAL THEME 2 — MAROON BURGUNDY (Rich Heritage Luxe)
+   ============================================================ */
+html[data-theme="maroon"] {
+  --color-primary: #4A0E17;
+  --color-primary-hover: #6B131F;
+  --color-primary-soft: #F4E3E5;
+  --color-accent: #861B29;
+  --color-accent-hover: #6B131F;
+  --color-accent-soft: #F3E4C8;
+  --color-on-primary: #FFF8E7;
+  --shadow-focus: 0 0 0 3px rgba(134, 27, 41, 0.32);
+
+  --color-bg: #FBF4EE;
+  --color-surface: #FFFDFB;
+  --color-surface-2: #F5E9E2;
+  --color-border: #EAD8D0;
+  --color-border-strong: #D5B8AE;
+  --color-text: #2A0A10;
+  --color-text-muted: #7D5A60;
+  --color-text-subtle: #A98A8F;
+
+  --color-success: #15803D;
+  --color-success-soft: #DCFCE7;
+  --color-warning: #B45309;
+  --color-warning-soft: #FEF3C7;
+  --color-danger: #B91C1C;
+  --color-danger-soft: #FEE2E2;
+  --color-info: #1D4ED8;
+  --color-info-soft: #DBEAFE;
+
+  --shadow-sm: 0 1px 3px rgba(74, 14, 23, 0.07);
+  --shadow-md: 0 4px 14px rgba(74, 14, 23, 0.10);
+  --shadow-lg: 0 14px 34px rgba(74, 14, 23, 0.16);
+}
+
+/* ============================================================
+   PORTAL THEME 3 — BLACK & GOLD (Obsidian Luxe)
+   ============================================================ */
+html[data-theme="black-gold"] {
+  --color-primary: #121216;
+  --color-primary-hover: #1C1C22;
+  --color-primary-soft: #242018;
+  --color-accent: #D4AF37;
+  --color-accent-hover: #E5C158;
+  --color-accent-soft: #2A2416;
+  --color-on-primary: #F6E27A;
+  --shadow-focus: 0 0 0 3px rgba(212, 175, 55, 0.35);
+
+  --color-bg: #070709;
+  --color-surface: #121216;
+  --color-surface-2: #1A1A20;
+  --color-border: #2A2620;
+  --color-border-strong: #4A4030;
+  --color-text: #F7F2E6;
+  --color-text-muted: #B3A994;
+  --color-text-subtle: #8A8172;
+
+  --color-success: #22C55E;
+  --color-success-soft: #0E2A18;
+  --color-warning: #EAB308;
+  --color-warning-soft: #2E2508;
+  --color-danger: #F87171;
+  --color-danger-soft: #2E0E0E;
+  --color-info: #60A5FA;
+  --color-info-soft: #10203A;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Legacy Dark Theme (compatibility) */
+[data-theme="dark"]:not([data-theme="black-gold"]):not([data-theme="maroon"]) {
+  --color-bg: #0B1220;
+  --color-surface: #111B2E;
+  --color-surface-2: #16233A;
+  --color-border: #22314D;
+  --color-border-strong: #334A70;
+  --color-text: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-text-subtle: #64748B;
+}
+
+/* ============================================================
+   LOGIN PAGE AUTH THEMES
+   ============================================================ */
+html[data-auth-theme="classic"] {
+  --auth-bg: #F4F6F9;
+  --auth-bg-deep: #E8EEF7;
+  --auth-orb-1: rgba(245, 158, 11, 0.28);
+  --auth-orb-2: rgba(15, 32, 60, 0.22);
+  --auth-orb-3: rgba(124, 58, 237, 0.14);
+  --auth-card-bg: rgba(255, 255, 255, 0.92);
+  --auth-card-border: rgba(15, 32, 60, 0.08);
+  --auth-card-text: #0F172A;
+  --auth-card-muted: #64748B;
+  --auth-input-bg: #FFFFFF;
+  --auth-input-border: #CBD5E1;
+  --auth-input-focus: var(--orange-500);
+  --auth-beam: conic-gradient(from var(--beam-angle), transparent 0deg, rgba(245,158,11,.85) 55deg, rgba(15,32,60,.55) 120deg, transparent 170deg);
+  --auth-primary-grad: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  --auth-primary-text: #FFFFFF;
+  --auth-badge-bg: #FEF3C7;
+  --auth-badge-text: #B45309;
+  --auth-title: #0F203C;
+  --auth-particle: rgba(245, 158, 11, 0.55);
+  --auth-shadow: 0 24px 60px rgba(15, 32, 60, 0.14);
+}
+html[data-auth-theme="classic"][data-portal="teacher"] {
+  --auth-input-focus: var(--emerald-600);
+  --auth-primary-grad: linear-gradient(135deg, #059669 0%, #065F46 100%);
+  --auth-badge-bg: #D1FAE5;
+  --auth-badge-text: #065F46;
+  --auth-orb-1: rgba(5, 150, 105, 0.28);
+  --auth-particle: rgba(16, 185, 129, 0.55);
+}
+html[data-auth-theme="classic"][data-portal="admin"] {
+  --auth-input-focus: var(--purple-600);
+  --auth-primary-grad: linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%);
+  --auth-badge-bg: #EDE9FE;
+  --auth-badge-text: #5B21B6;
+  --auth-orb-1: rgba(124, 58, 237, 0.28);
+  --auth-particle: rgba(139, 92, 246, 0.55);
+}
+
+html[data-auth-theme="maroon"] {
+  --auth-bg: #FBF3EE;
+  --auth-bg-deep: #F3E4DC;
+  --auth-orb-1: rgba(134, 27, 41, 0.30);
+  --auth-orb-2: rgba(212, 175, 55, 0.28);
+  --auth-orb-3: rgba(74, 14, 23, 0.25);
+  --auth-card-bg: rgba(255, 251, 247, 0.94);
+  --auth-card-border: rgba(107, 19, 31, 0.14);
+  --auth-card-text: #2E070D;
+  --auth-card-muted: #7A5158;
+  --auth-input-bg: #FFFFFF;
+  --auth-input-border: #D9BFC0;
+  --auth-input-focus: #861B29;
+  --auth-beam: conic-gradient(from var(--beam-angle), transparent 0deg, #D4AF37 55deg, #861B29 130deg, transparent 180deg);
+  --auth-primary-grad: linear-gradient(135deg, #6B131F 0%, #3D0912 55%, #861B29 100%);
+  --auth-primary-text: #FFF8E7;
+  --auth-badge-bg: #F6E7C1;
+  --auth-badge-text: #5C111C;
+  --auth-title: #4A0E17;
+  --auth-particle: rgba(212, 175, 55, 0.65);
+  --auth-shadow: 0 26px 64px rgba(74, 14, 23, 0.22);
+}
+
+html[data-auth-theme="black-gold"] {
+  --auth-bg: #070709;
+  --auth-bg-deep: #101015;
+  --auth-orb-1: rgba(212, 175, 55, 0.28);
+  --auth-orb-2: rgba(170, 124, 17, 0.20);
+  --auth-orb-3: rgba(246, 226, 122, 0.14);
+  --auth-card-bg: rgba(18, 18, 23, 0.88);
+  --auth-card-border: rgba(212, 175, 55, 0.28);
+  --auth-card-text: #F9F5EA;
+  --auth-card-muted: #B8B0A0;
+  --auth-input-bg: rgba(12, 12, 16, 0.85);
+  --auth-input-border: rgba(212, 175, 55, 0.34);
+  --auth-input-focus: #E5C158;
+  --auth-beam: conic-gradient(from var(--beam-angle), transparent 0deg, #F6E27A 50deg, #D4AF37 95deg, #AA7C11 140deg, transparent 190deg);
+  --auth-primary-grad: linear-gradient(135deg, #F6E27A 0%, #D4AF37 45%, #AA7C11 100%);
+  --auth-primary-text: #120E04;
+  --auth-badge-bg: rgba(212, 175, 55, 0.16);
+  --auth-badge-text: #F6E27A;
+  --auth-title: #F6E27A;
+  --auth-particle: rgba(246, 226, 122, 0.72);
+  --auth-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(212, 175, 55, 0.12);
+}
+html[data-auth-theme="black-gold"] .auth-footer { color: #B8B0A0; }
+html[data-auth-theme="black-gold"] .auth-footer a { color: #F6E27A; }
+/* ============================================================
+   THEME FIX — body[data-portal] override issue solved
+   ============================================================ */
+html[data-theme="maroon"] body[data-portal] {
+  --color-primary: #4A0E17;
+  --color-primary-hover: #6B131F;
+  --color-primary-soft: #F4E3E5;
+  --color-accent: #861B29;
+  --color-accent-hover: #6B131F;
+  --color-accent-soft: #F3E4C8;
+  --color-on-primary: #FFF8E7;
+  --shadow-focus: 0 0 0 3px rgba(134, 27, 41, 0.32);
+  --color-bg: #FBF4EE;
+  --color-surface: #FFFDFB;
+  --color-surface-2: #F5E9E2;
+  --color-border: #EAD8D0;
+  --color-border-strong: #D5B8AE;
+  --color-text: #2A0A10;
+  --color-text-muted: #7D5A60;
+  --color-text-subtle: #A98A8F;
+}
+
+html[data-theme="black-gold"] body[data-portal] {
+  --color-primary: #121216;
+  --color-primary-hover: #1C1C22;
+  --color-primary-soft: #242018;
+  --color-accent: #D4AF37;
+  --color-accent-hover: #E5C158;
+  --color-accent-soft: #2A2416;
+  --color-on-primary: #F6E27A;
+  --shadow-focus: 0 0 0 3px rgba(212, 175, 55, 0.35);
+  --color-bg: #070709;
+  --color-surface: #121216;
+  --color-surface-2: #1A1A20;
+  --color-border: #2A2620;
+  --color-border-strong: #4A4030;
+  --color-text: #F7F2E6;
+  --color-text-muted: #B3A994;
+  --color-text-subtle: #8A8172;
+}
