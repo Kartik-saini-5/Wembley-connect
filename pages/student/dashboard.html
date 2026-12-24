@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Student Dashboard</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student" class="student-dashboard-page">
+  <div class="mobile-shell" style="max-width:1040px">
+    <main class="student-dash" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Student Dashboard…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var STATUS_KEY = 'wc_student_today_status_v1';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+            session = global.WCRoleGuard.getSession() || session;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) {
+            global.Navbar.initTheme();
+            global.Navbar.fixIcons && global.Navbar.fixIcons();
+          }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var status = 'present';
+          try {
+            var saved = localStorage.getItem(STATUS_KEY);
+            if (saved === 'present' || saved === 'absent') status = saved;
+          } catch (e) {}
+
+          var months = [
+            { m: 'Jul', pct: 92 },
+            { m: 'Aug', pct: 88 },
+            { m: 'Sep', pct: 95 },
+            { m: 'Oct', pct: 90 },
+            { m: 'Nov', pct: 86 },
+            { m: 'Dec', pct: 94, active: true }
+          ];
+
+          function render() {
+            root.innerHTML =
+              '<section class="sd-profile-card">' +
+                '<div class="sd-avatar" aria-hidden="true">SN</div>' +
+                '<div>' +
+                  '<div class="sd-profile-name">Student Name</div>' +
+                  '<div class="sd-profile-meta">Class 10-A &nbsp;|&nbsp; Roll No. 24</div>' +
+                  '<div class="sd-school-label">Wembley Academy, Khatauli</div>' +
+                '</div>' +
+              '</section>' +
+
+              '<div class="sd-mid-grid">' +
+                '<section class="sd-attendance-card">' +
+                  '<div class="sd-card-head">' +
+                    '<h2 class="sd-card-title">Monthly Attendance</h2>' +
+                    '<span class="sd-card-note">Session 2025–26</span>' +
+                  '</div>' +
+                  '<div class="sd-bars" role="img" aria-label="Monthly attendance chart">' +
+                    months.map(function (x) {
+                      return '<div class="sd-bar-col ' + (x.active ? 'active' : '') + '">' +
+                        '<span class="sd-bar-pct">' + x.pct + '%</span>' +
+                        '<div class="sd-bar-track"><div class="sd-bar-fill" style="height:' + x.pct + '%"></div></div>' +
+                        '<span class="sd-bar-month">' + x.m + '</span>' +
+                      '</div>';
+                    }).join('') +
+                  '</div>' +
+                '</section>' +
+
+                '<section class="sd-status-card">' +
+                  '<div class="sd-status-row">' +
+                    '<span class="sd-status-label">Aaj ka status</span>' +
+                    '<div class="sd-status-btns">' +
+                      '<button type="button" class="sd-status-btn present ' + (status === 'present' ? 'active' : '') + '" data-set-status="present">' + (status === 'present' ? '✓ ' : '') + 'Present</button>' +
+                      '<button type="button" class="sd-status-btn absent ' + (status === 'absent' ? 'active' : '') + '" data-set-status="absent">' + (status === 'absent' ? '✕ ' : '') + 'Absent</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</section>' +
+              '</div>' +
+
+              '<section class="sd-actions-grid">' +
+                '<a class="sd-action-card" href="notices.html">' +
+                  '<svg class="icon sd-icon-red"><use href="#icon-notice"></use></svg>' +
+                  '<span>Important Notice</span>' +
+                '</a>' +
+                '<a class="sd-action-card" href="communication.html">' +
+                  '<svg class="icon sd-icon-blue"><use href="#icon-chat"></use></svg>' +
+                  '<span>Message / Query Box</span>' +
+                '</a>' +
+                '<a class="sd-action-card" href="academic-records.html">' +
+                  '<svg class="icon sd-icon-purple"><use href="#icon-records"></use></svg>' +
+                  '<span>Exam Report</span>' +
+                '</a>' +
+                '<a class="sd-action-card" href="academic-records.html#fees">' +
+                  '<svg class="icon sd-icon-green"><use href="#icon-finance"></use></svg>' +
+                  '<span>Fees Details</span>' +
+                '</a>' +
+                '<a class="sd-action-card" href="homework.html">' +
+                  '<svg class="icon sd-icon-amber"><use href="#icon-homework"></use></svg>' +
+                  '<span>Homework</span>' +
+                '</a>' +
+                '<a class="sd-action-card" href="timetable.html">' +
+                  '<svg class="icon sd-icon-teal"><use href="#icon-timetable"></use></svg>' +
+                  '<span>Time Table</span>' +
+                '</a>' +
+              '</section>';
+
+            var btns = root.querySelectorAll('[data-set-status]');
+            for (var i = 0; i < btns.length; i++) {
+              (function (b) {
+                b.addEventListener('click', function () {
+                  status = b.getAttribute('data-set-status');
+                  try { localStorage.setItem(STATUS_KEY, status); } catch (e) {}
+                  render();
+                  if (global.Toast) global.Toast.info(status === 'present' ? 'Marked Present for today' : 'Marked Absent for today');
+                });
+              })(btns[i]);
+            }
+
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

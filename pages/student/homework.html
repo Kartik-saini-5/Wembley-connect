@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Homework</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:600px">
+    <div data-component="navbar" data-portal="student" data-title="Homework" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Homework…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var DONE_KEY = 'wc_student_homework_done_v1';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      var DEFAULT_HW = [
+        { id: 'h1', subject: 'Mathematics', title: 'Exercise 5.2 — Q9 to Q15', desc: 'Algebra notebook work. Show all steps and neat diagrams where needed.', teacher: 'Mr. Verma', due: '17 Dec 2025', badge: 'Due Tomorrow', badgeCls: 'badge-danger' },
+        { id: 'h2', subject: 'English', title: 'Paragraph Writing — Discipline', desc: 'Write 150 words on "Importance of Discipline" in fair notebook.', teacher: 'Mrs. Sharma', due: '18 Dec 2025', badge: 'Due in 2 days', badgeCls: 'badge-warning' },
+        { id: 'h3', subject: 'Science', title: 'Chemical Equations Worksheet', desc: 'Balance the given 10 chemical equations in the worksheet.', teacher: 'Dr. Gupta', due: '20 Dec 2025', badge: 'Due in 4 days', badgeCls: 'badge-neutral' }
+      ];
+
+      function getDoneSet() {
+        try {
+          var raw = localStorage.getItem(DONE_KEY);
+          if (raw) {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (e) {}
+        return ['h-hindi'];
+      }
+      function saveDoneSet(list) { try { localStorage.setItem(DONE_KEY, JSON.stringify(list)); } catch (e) {} }
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var activeTab = 'Pending';
+          var activeSubject = 'All';
+          var items = [];
+
+          function loadItems() {
+            var list = DEFAULT_HW.slice();
+            try {
+              var raw = localStorage.getItem('wc_teacher_publishing_v1');
+              if (raw) {
+                var pub = JSON.parse(raw);
+                if (Array.isArray(pub)) {
+                  pub.forEach(function (p, i) {
+                    if (p.type === 'Homework') {
+                      list.unshift({
+                        id: 'pub-' + (p.id || i),
+                        subject: p.subject || 'Mathematics',
+                        title: p.title || 'Homework',
+                        desc: p.description || '',
+                        teacher: 'Mr. Verma',
+                        due: p.dueDate || '17 Dec 2025',
+                        badge: 'Teacher Published',
+                        badgeCls: 'badge-primary'
+                      });
+                    }
+                  });
+                }
+              }
+            } catch (e) {}
+            list.push({
+              id: 'h-hindi', subject: 'Hindi', title: 'पाठ 4 प्रश्नोत्तर', desc: 'Submitted and checked by teacher.',
+              teacher: 'Mr. Singh', due: '14 Dec 2025', badge: 'Completed', badgeCls: 'badge-success'
+            });
+            items = list;
+          }
+          loadItems();
+
+          function render() {
+            var doneSet = getDoneSet();
+            var pending = items.filter(function (h) { return doneSet.indexOf(h.id) === -1; });
+            var completed = items.filter(function (h) { return doneSet.indexOf(h.id) !== -1; });
+            var base = activeTab === 'Pending' ? pending : completed;
+            var list = activeSubject === 'All' ? base : base.filter(function (h) { return h.subject === activeSubject; });
+
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Homework</h1>' +
+                '<p class="page-subtitle">Pending and completed assignments</p></div></div>' +
+
+              '<div class="tabs">' +
+                '<button type="button" class="tab-btn ' + (activeTab === 'Pending' ? 'active' : '') + '" data-hw-tab="Pending">Pending (' + pending.length + ')</button>' +
+                '<button type="button" class="tab-btn ' + (activeTab === 'Completed' ? 'active' : '') + '" data-hw-tab="Completed">Completed (' + completed.length + ')</button>' +
+              '</div>' +
+
+              '<div class="pill-row">' +
+                ['All', 'Mathematics', 'Science', 'English', 'Hindi'].map(function (s) {
+                  return '<button type="button" class="pill ' + (activeSubject === s ? 'active' : '') + '" data-hw-subject="' + s + '">' + s + '</button>';
+                }).join('') +
+              '</div>' +
+
+              (list.length ? list.map(function (h) {
+                var isDone = doneSet.indexOf(h.id) !== -1;
+                return '<article class="card hw-card">' +
+                  '<div class="entry-head">' +
+                    '<span class="badge badge-primary">' + esc(h.subject) + '</span>' +
+                    '<span class="badge ' + (isDone ? 'badge-success' : h.badgeCls) + '">' + esc(isDone ? 'Completed' : h.badge) + '</span>' +
+                  '</div>' +
+                  '<div class="entry-title">' + esc(h.title) + '</div>' +
+                  '<p class="entry-desc">' + esc(h.desc) + '</p>' +
+                  '<div class="entry-meta"><span>' + esc(h.teacher) + '</span><span>Due: ' + esc(h.due) + '</span><span>Status: ' + (isDone ? 'Completed' : 'Pending') + '</span></div>' +
+                  '<div class="hw-actions">' +
+                    (isDone
+                      ? '<button type="button" class="btn btn-outline btn-sm" data-toggle-hw="' + esc(h.id) + '">Reopen</button>'
+                      : '<button type="button" class="btn btn-primary btn-sm" data-toggle-hw="' + esc(h.id) + '">Mark Completed</button>') +
+                  '</div>' +
+                '</article>';
+              }).join('') : '<div class="empty-state"><div class="empty-state-title">No ' + activeTab.toLowerCase() + ' homework</div><div class="empty-state-text">Filter change karein.</div></div>');
+
+            var tabBtns = root.querySelectorAll('[data-hw-tab]');
+            for (var i = 0; i < tabBtns.length; i++) {
+              (function (b) {
+                b.addEventListener('click', function () { activeTab = b.getAttribute('data-hw-tab'); render(); });
+              })(tabBtns[i]);
+            }
+            var subBtns = root.querySelectorAll('[data-hw-subject]');
+            for (var j = 0; j < subBtns.length; j++) {
+              (function (b) {
+                b.addEventListener('click', function () { activeSubject = b.getAttribute('data-hw-subject'); render(); });
+              })(subBtns[j]);
+            }
+            var toggleBtns = root.querySelectorAll('[data-toggle-hw]');
+            for (var k = 0; k < toggleBtns.length; k++) {
+              (function (b) {
+                b.addEventListener('click', function () {
+                  var id = b.getAttribute('data-toggle-hw');
+                  var done = getDoneSet();
+                  var idx = done.indexOf(id);
+                  if (idx === -1) {
+                    done.push(id);
+                    if (global.Toast) global.Toast.success('Homework marked Completed');
+                  } else {
+                    done.splice(idx, 1);
+                    if (global.Toast) global.Toast.info('Homework moved back to Pending');
+                  }
+                  saveDoneSet(done);
+                  render();
+                });
+              })(toggleBtns[k]);
+            }
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

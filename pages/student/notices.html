@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Notices</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:600px">
+    <div data-component="navbar" data-portal="student" data-title="Notices" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Notices…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      var DEFAULT_NOTICES = [
+        { id: 'n1', pinned: true, scope: 'School-wide', title: 'Parent-Teacher Meeting', body: 'PTM will be held on Saturday, 20 December 2025 from 9:00 AM to 12:00 PM. Guardians are requested to attend with the student diary.', date: '15 Dec 2025', attachment: 'PTM_Schedule.pdf' },
+        { id: 'n2', pinned: false, scope: 'Class 10-A', title: 'Mid-Term Examination Datesheet', body: 'Mid-Term exams begin from 22 December 2025. Datesheet is attached. Students must carry school ID cards.', date: '14 Dec 2025', attachment: 'Class10_Datesheet.pdf' },
+        { id: 'n3', pinned: false, scope: 'School-wide', title: 'Winter Vacation Announcement', body: 'School will remain closed for winter vacation from 25 December 2025 to 1 January 2026. Classes resume on 2 January 2026.', date: '12 Dec 2025', attachment: '' }
+      ];
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var activePill = 'All';
+          var notices = [];
+
+          function loadNotices() {
+            var list = DEFAULT_NOTICES.slice();
+            try {
+              var rawAdmin = localStorage.getItem('wc_admin_ops_v1');
+              if (rawAdmin) {
+                var ops = JSON.parse(rawAdmin);
+                if (ops && Array.isArray(ops.notices)) {
+                  ops.notices.forEach(function (n, i) {
+                    list.unshift({
+                      id: 'adm-' + (n.id || i),
+                      pinned: !!n.pinned,
+                      scope: n.scope === 'School-wide' ? 'School-wide' : n.scope,
+                      title: n.title || 'Notice',
+                      body: n.body || '',
+                      date: n.date || '16 Dec 2025',
+                      attachment: ''
+                    });
+                  });
+                }
+              }
+              var rawTeach = localStorage.getItem('wc_teacher_class_notices_v1');
+              if (rawTeach) {
+                var tn = JSON.parse(rawTeach);
+                if (Array.isArray(tn)) {
+                  tn.filter(function (x) { return x.classId === '10-A'; }).forEach(function (n, i) {
+                    list.unshift({
+                      id: 'tch-' + (n.id || i),
+                      pinned: false,
+                      scope: 'Class 10-A',
+                      title: n.title || 'Class Notice',
+                      body: n.body || '',
+                      date: n.date || '16 Dec 2025',
+                      attachment: ''
+                    });
+                  });
+                }
+              }
+            } catch (e) {}
+            notices = list;
+          }
+          loadNotices();
+
+          function render() {
+            var filtered = notices.filter(function (n) {
+              if (activePill === 'All') return true;
+              return n.scope === activePill;
+            });
+
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Notices</h1>' +
+                '<p class="page-subtitle">School-wide and Class 10-A announcements</p></div></div>' +
+
+              '<div class="pill-row">' +
+                ['All', 'School-wide', 'Class 10-A'].map(function (p) {
+                  return '<button type="button" class="pill ' + (activePill === p ? 'active' : '') + '" data-pill="' + p + '">' + p + '</button>';
+                }).join('') +
+              '</div>' +
+
+              (filtered.length ? filtered.map(function (n) {
+                return '<article class="card notice-card">' +
+                  '<div class="notice-head">' +
+                    (n.pinned ? '<span class="badge badge-danger">Pinned</span>' : '') +
+                    '<span class="badge badge-primary">' + esc(n.scope) + '</span>' +
+                  '</div>' +
+                  '<div class="notice-title">' + esc(n.title) + '</div>' +
+                  '<p class="notice-body">' + esc(n.body) + '</p>' +
+                  '<div class="notice-foot">' +
+                    '<span class="text-xs text-muted">Published: ' + esc(n.date) + '</span>' +
+                    (n.attachment ? '<button type="button" class="attachment-chip" data-att="' + esc(n.attachment) + '"><svg class="icon icon-sm"><use href="#icon-download"></use></svg>' + esc(n.attachment) + '</button>' : '') +
+                  '</div>' +
+                '</article>';
+              }).join('') : '<div class="empty-state"><div class="empty-state-title">No notices</div></div>');
+
+            var pills = root.querySelectorAll('[data-pill]');
+            for (var i = 0; i < pills.length; i++) {
+              (function (b) {
+                b.addEventListener('click', function () { activePill = b.getAttribute('data-pill'); render(); });
+              })(pills[i]);
+            }
+            var atts = root.querySelectorAll('[data-att]');
+            for (var j = 0; j < atts.length; j++) {
+              (function (b) {
+                b.addEventListener('click', function () {
+                  if (global.Toast) global.Toast.info('Attachment: ' + b.getAttribute('data-att') + ' (Phase 5 Supabase Storage signed URL)');
+                });
+              })(atts[j]);
+            }
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

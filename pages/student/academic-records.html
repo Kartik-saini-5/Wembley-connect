@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Academic Records</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:640px">
+    <div data-component="navbar" data-portal="student" data-title="Academic Records" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Academic Records…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+
+      var DEFAULT_RESULTS = [
+        { subject: 'Mathematics', marks: 92, max: 100, grade: 'A+' },
+        { subject: 'Science', marks: 88, max: 100, grade: 'A' },
+        { subject: 'English', marks: 85, max: 100, grade: 'A' },
+        { subject: 'Hindi', marks: 79, max: 100, grade: 'B+' },
+        { subject: 'Social Science', marks: 90, max: 100, grade: 'A+' }
+      ];
+
+      var DEFAULT_FEES = [
+        { type: 'Term 1 Fee', amount: 5000, due: '10 Apr 2025', status: 'Paid', receipt: 'WAC-RCPT-1001' },
+        { type: 'Term 2 Fee', amount: 5000, due: '10 Sep 2025', status: 'Paid', receipt: 'WAC-RCPT-2045' },
+        { type: 'Term 3 Fee', amount: 2500, due: '15 Jan 2026', status: 'Pending', receipt: '—' }
+      ];
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var results = DEFAULT_RESULTS.slice();
+          var fees = DEFAULT_FEES.slice();
+
+          try {
+            var rawFin = localStorage.getItem('wc_admin_finance_v1');
+            if (rawFin) {
+              var fin = JSON.parse(rawFin);
+              if (fin && Array.isArray(fin.fees) && fin.fees.length) {
+                fees = fin.fees.filter(function (f) {
+                  return (f.student || '').toLowerCase().indexOf('student name') !== -1;
+                }).map(function (f) {
+                  return {
+                    type: f.type || 'Fee',
+                    amount: f.amount || 0,
+                    due: f.due || '15 Jan 2026',
+                    status: f.status || 'Pending',
+                    receipt: f.receipt || '—'
+                  };
+                });
+                if (!fees.length) fees = DEFAULT_FEES.slice();
+              }
+            }
+          } catch (e) {}
+
+          var total = fees.reduce(function (s, f) { return s + Number(f.amount || 0); }, 0);
+          var paid = fees.filter(function (f) { return f.status === 'Paid'; }).reduce(function (s, f) { return s + Number(f.amount || 0); }, 0);
+          var pending = total - paid;
+
+          root.innerHTML =
+            '<div class="page-header"><div><h1 class="page-title">Academic Records</h1>' +
+              '<p class="page-subtitle">Exam report, results and fee details</p></div></div>' +
+
+            '<div class="card mb-4">' +
+              '<div class="card-header"><div class="card-title"><svg class="icon"><use href="#icon-exam"></use></svg>Exam Report — Mid-Term 2025</div><span class="badge badge-success">Published</span></div>' +
+              '<div class="table-wrap" data-mobile-cards="true" style="box-shadow:none"><table class="data-table">' +
+                '<thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead><tbody>' +
+                results.map(function (r) {
+                  return '<tr><td data-label="Subject">' + esc(r.subject) + '</td>' +
+                    '<td data-label="Marks">' + r.marks + ' / ' + r.max + '</td>' +
+                    '<td data-label="Grade"><span class="badge ' + (r.grade === 'A+' || r.grade === 'A' ? 'badge-success' : 'badge-warning') + '">' + esc(r.grade) + '</span></td></tr>';
+                }).join('') +
+              '</tbody></table></div>' +
+              '<p class="text-sm text-muted mt-4"><strong>Teacher Remark:</strong> Excellent performance. Keep maintaining consistency in Hindi and Mathematics.</p>' +
+            '</div>' +
+
+            '<div class="card mb-4" id="fees">' +
+              '<div class="card-header"><div class="card-title"><svg class="icon"><use href="#icon-finance"></use></svg>Fees Details — 2025–26</div>' +
+                '<span class="badge ' + (pending > 0 ? 'badge-warning' : 'badge-success') + '">' + (pending > 0 ? inr(pending) + ' Pending' : 'All Paid') + '</span></div>' +
+              '<div class="grid grid-3 mb-4">' +
+                '<div class="stat-card"><div class="stat-value">' + inr(total) + '</div><div class="stat-label">Total Fees</div></div>' +
+                '<div class="stat-card"><div class="stat-value" style="color:var(--color-success)">' + inr(paid) + '</div><div class="stat-label">Paid</div></div>' +
+                '<div class="stat-card"><div class="stat-value" style="color:var(--color-warning)">' + inr(pending) + '</div><div class="stat-label">Pending</div></div>' +
+              '</div>' +
+              '<div class="table-wrap" data-mobile-cards="true" style="box-shadow:none"><table class="data-table">' +
+                '<thead><tr><th>Fee Type</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' +
+                fees.map(function (f, idx) {
+                  return '<tr>' +
+                    '<td data-label="Type">' + esc(f.type) + '</td>' +
+                    '<td data-label="Amount">' + inr(f.amount) + '</td>' +
+                    '<td data-label="Due">' + esc(f.due) + '</td>' +
+                    '<td data-label="Status"><span class="badge ' + (f.status === 'Paid' ? 'badge-success' : f.status === 'Overdue' ? 'badge-danger' : 'badge-warning') + '">' + esc(f.status) + '</span></td>' +
+                    '<td data-label="Receipt">' + (f.receipt && f.receipt !== '—' ? '<button type="button" class="attachment-chip" data-rcpt="' + idx + '"><svg class="icon icon-sm"><use href="#icon-receipt"></use></svg>Receipt</button>' : '<span class="text-muted">—</span>') + '</td>' +
+                  '</tr>';
+                }).join('') +
+              '</tbody></table></div>' +
+            '</div>';
+
+          var rcptBtns = root.querySelectorAll('[data-rcpt]');
+          for (var i = 0; i < rcptBtns.length; i++) {
+            (function (btn) {
+              btn.addEventListener('click', function () {
+                var f = fees[Number(btn.getAttribute('data-rcpt'))];
+                if (!f) return;
+                if (global.Modal) {
+                  global.Modal.open({
+                    title: 'Fee Receipt — ' + f.receipt,
+                    bodyHTML:
+                      '<div class="receipt-paper">' +
+                        '<div class="receipt-head"><div><div class="receipt-school">Wembley Academy, Khatauli</div>' +
+                          '<div class="text-xs text-muted">Nursery to Class 12 · Session 2025–26</div></div><span class="badge badge-success">PAID</span></div>' +
+                        '<div class="receipt-row"><span>Student</span><strong>Student Name (Class 10-A)</strong></div>' +
+                        '<div class="receipt-row"><span>Fee Type</span><strong>' + esc(f.type) + '</strong></div>' +
+                        '<div class="receipt-row"><span>Due Date</span><strong>' + esc(f.due) + '</strong></div>' +
+                        '<div class="receipt-row"><span>Receipt No.</span><strong>' + esc(f.receipt) + '</strong></div>' +
+                        '<div class="receipt-row"><span>Amount Paid</span><strong>' + inr(f.amount) + '</strong></div>' +
+                      '</div>',
+                    confirmText: 'Print Receipt', cancelText: 'Close',
+                    onConfirm: function () { window.print(); return false; }
+                  });
+                }
+              });
+            })(rcptBtns[i]);
+          }
+
+          if (window.location.hash === '#fees') {
+            var feesEl = document.getElementById('fees');
+            if (feesEl) setTimeout(function () { feesEl.scrollIntoView({ behavior: 'smooth' }); }, 150);
+          }
+          if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

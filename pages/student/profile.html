@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Profile</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:560px">
+    <div data-component="navbar" data-portal="student" data-title="Profile" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Profile…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          root.innerHTML =
+            '<section class="sd-profile-card mb-4">' +
+              '<div class="sd-avatar" aria-hidden="true">SN</div>' +
+              '<div>' +
+                '<div class="sd-profile-name">Student Name</div>' +
+                '<div class="sd-profile-meta">Class 10-A &nbsp;|&nbsp; Roll No. 24</div>' +
+                '<div class="sd-school-label">Wembley Academy, Khatauli</div>' +
+              '</div>' +
+            '</section>' +
+
+            '<div class="card">' +
+              '<div class="card-header"><div class="card-title">School Profile</div></div>' +
+              '<div class="profile-list">' +
+                '<div class="profile-row"><span class="profile-row-label">Student ID</span><span class="profile-row-value">STU-2025-0024</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Admission Number</span><span class="profile-row-value">WAC-2021-024</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Class & Section</span><span class="profile-row-value">Class 10-A</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Roll Number</span><span class="profile-row-value">24</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Date of Birth</span><span class="profile-row-value">12 Aug 2009</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Guardian Name</span><span class="profile-row-value">Mr. Rajesh Kumar</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Guardian Contact</span><span class="profile-row-value">+91 98765 43210</span></div>' +
+                '<div class="profile-row"><span class="profile-row-label">Address</span><span class="profile-row-value">Khatauli, Muzaffarnagar, UP</span></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="readonly-note mt-4">' +
+              '<svg class="icon icon-sm"><use href="#icon-lock"></use></svg>' +
+              '<span>This profile is read-only. Contact the school office for corrections.</span>' +
+            '</div>' +
+
+            '<button type="button" class="btn btn-outline btn-block mt-4" id="logoutBtn">' +
+              '<svg class="icon"><use href="#icon-logout"></use></svg>Log out</button>';
+
+          var logoutBtn = root.querySelector('#logoutBtn');
+          if (logoutBtn) {
+            logoutBtn.addEventListener('click', function () {
+              if (global.Modal) {
+                global.Modal.confirm({
+                  title: 'Log out of Student Portal?',
+                  message: 'You will be returned to the Student login screen.',
+                  confirmText: 'Log out', danger: true,
+                  onConfirm: function () {
+                    try { localStorage.removeItem('wembley:session'); } catch (e) {}
+                    window.location.href = '../auth/student-login.html';
+                  }
+                });
+              } else {
+                try { localStorage.removeItem('wembley:session'); } catch (e) {}
+                window.location.href = '../auth/student-login.html';
+              }
+            });
+          }
+          if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

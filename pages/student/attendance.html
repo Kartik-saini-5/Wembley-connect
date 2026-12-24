@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Attendance</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:600px">
+    <div data-component="navbar" data-portal="student" data-title="Attendance" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Attendance…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var selectedMonth = 'December 2025';
+
+          function getCalendarData(monthKey) {
+            var days = [];
+            var maxDay = monthKey === 'December 2025' ? 31 : 30;
+            for (var d = 1; d <= maxDay; d++) {
+              var st = 'present';
+              if (d === 4) st = 'absent';
+              else if (d === 11) st = 'late';
+              else if (d === 7 || d === 14 || d === 21 || d === 28) st = 'empty';
+              if (monthKey === 'December 2025' && d > 16) st = 'empty';
+              days.push({ day: d, status: st, today: monthKey === 'December 2025' && d === 16 });
+            }
+            return days;
+          }
+
+          function render() {
+            var days = getCalendarData(selectedMonth);
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Attendance</h1>' +
+                '<p class="page-subtitle">Monthly attendance and history</p></div></div>' +
+
+              '<div class="card mb-4 text-center">' +
+                '<div class="stat-value" style="color:var(--orange-600)">94%</div>' +
+                '<div class="stat-label">Overall Attendance · Present 141 of 150 days</div>' +
+              '</div>' +
+
+              '<div class="card mb-4">' +
+                '<div class="card-header">' +
+                  '<div class="card-title">' + selectedMonth + '</div>' +
+                  '<select class="form-select" id="attMonthSel" style="width:auto;min-height:34px;padding:6px 10px;font-size:12px">' +
+                    '<option ' + (selectedMonth === 'December 2025' ? 'selected' : '') + '>December 2025</option>' +
+                    '<option ' + (selectedMonth === 'November 2025' ? 'selected' : '') + '>November 2025</option>' +
+                    '<option ' + (selectedMonth === 'October 2025' ? 'selected' : '') + '>October 2025</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="calendar-grid">' +
+                  '<div class="cal-head">S</div><div class="cal-head">M</div><div class="cal-head">T</div><div class="cal-head">W</div><div class="cal-head">T</div><div class="cal-head">F</div><div class="cal-head">S</div>' +
+                  '<div class="cal-day empty"></div>' +
+                  days.map(function (d) {
+                    return '<div class="cal-day ' + d.status + (d.today ? ' today' : '') + '">' + (d.status === 'empty' ? '' : d.day) + '</div>';
+                  }).join('') +
+                '</div>' +
+                '<div class="legend-row">' +
+                  '<span><i class="legend-dot" style="background:#16A34A"></i>Present</span>' +
+                  '<span><i class="legend-dot" style="background:#DC2626"></i>Absent</span>' +
+                  '<span><i class="legend-dot" style="background:#F59E0B"></i>Late</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="section-title">Recent History</div>' +
+              '<div class="card">' +
+                '<div class="list-item"><div class="list-item-icon"><svg class="icon"><use href="#icon-check"></use></svg></div><div class="list-item-content"><div class="list-item-title">16 Dec 2025 · Tuesday</div><div class="list-item-subtitle">Marked Present · Period attendance OK</div></div><span class="badge badge-success">Present</span></div>' +
+                '<div class="list-item"><div class="list-item-icon"><svg class="icon"><use href="#icon-check"></use></svg></div><div class="list-item-content"><div class="list-item-title">15 Dec 2025 · Monday</div><div class="list-item-subtitle">Full day present</div></div><span class="badge badge-success">Present</span></div>' +
+                '<div class="list-item"><div class="list-item-icon"><svg class="icon"><use href="#icon-clock"></use></svg></div><div class="list-item-content"><div class="list-item-title">11 Dec 2025 · Thursday</div><div class="list-item-subtitle">Arrived late · 20 minutes</div></div><span class="badge badge-warning">Late</span></div>' +
+                '<div class="list-item"><div class="list-item-icon"><svg class="icon"><use href="#icon-close"></use></svg></div><div class="list-item-content"><div class="list-item-title">04 Dec 2025 · Thursday</div><div class="list-item-subtitle">Absent · Informed by guardian</div></div><span class="badge badge-danger">Absent</span></div>' +
+              '</div>';
+
+            var sel = root.querySelector('#attMonthSel');
+            if (sel) sel.addEventListener('change', function (e) { selectedMonth = e.target.value; render(); });
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

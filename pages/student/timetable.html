@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Time Table</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:600px">
+    <div data-component="navbar" data-portal="student" data-title="Time Table" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Timetable…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      var TIMETABLE = {
+        Mon: [
+          { time: '8:00 – 8:45', period: 1, subject: 'Mathematics', teacher: 'Mr. Verma', room: 'Room 204' },
+          { time: '8:45 – 9:30', period: 2, subject: 'English', teacher: 'Mrs. Sharma', room: 'Room 204' },
+          { time: '9:45 – 10:30', period: 3, subject: 'Science', teacher: 'Dr. Gupta', room: 'Science Lab' },
+          { time: '10:30 – 11:15', period: 4, subject: 'Hindi', teacher: 'Mr. Singh', room: 'Room 204' }
+        ],
+        Tue: [
+          { time: '8:00 – 8:45', period: 1, subject: 'Mathematics', teacher: 'Mr. Verma', room: 'Room 204' },
+          { time: '8:45 – 9:30', period: 2, subject: 'English', teacher: 'Mrs. Sharma', room: 'Room 204' },
+          { time: '9:45 – 10:30', period: 3, subject: 'Science', teacher: 'Dr. Gupta', room: 'Science Lab' },
+          { time: '10:30 – 11:15', period: 4, subject: 'Hindi', teacher: 'Mr. Singh', room: 'Room 204' },
+          { time: '11:30 – 12:15', period: 5, subject: 'Computer Science', teacher: 'Ms. Khan', room: 'Computer Lab' },
+          { time: '12:15 – 1:00', period: 6, subject: 'Physical Education', teacher: 'Mr. Yadav', room: 'Playground' }
+        ],
+        Wed: [
+          { time: '8:00 – 8:45', period: 1, subject: 'Science', teacher: 'Dr. Gupta', room: 'Science Lab' },
+          { time: '8:45 – 9:30', period: 2, subject: 'Mathematics', teacher: 'Mr. Verma', room: 'Room 204' },
+          { time: '9:45 – 10:30', period: 3, subject: 'English', teacher: 'Mrs. Sharma', room: 'Room 204' }
+        ],
+        Thu: [
+          { time: '8:00 – 8:45', period: 1, subject: 'Hindi', teacher: 'Mr. Singh', room: 'Room 204' },
+          { time: '8:45 – 9:30', period: 2, subject: 'Social Science', teacher: 'Mrs. Gupta', room: 'Room 204' },
+          { time: '9:45 – 10:30', period: 3, subject: 'Mathematics', teacher: 'Mr. Verma', room: 'Room 204' }
+        ],
+        Fri: [
+          { time: '8:00 – 8:45', period: 1, subject: 'Mathematics', teacher: 'Mr. Verma', room: 'Room 204' },
+          { time: '8:45 – 9:30', period: 2, subject: 'Science', teacher: 'Dr. Gupta', room: 'Science Lab' },
+          { time: '9:45 – 10:30', period: 3, subject: 'Computer Science', teacher: 'Ms. Khan', room: 'Computer Lab' }
+        ],
+        Sat: [
+          { time: '8:00 – 8:45', period: 1, subject: 'Mathematics', teacher: 'Mr. Verma', room: 'Room 204' },
+          { time: '8:45 – 9:30', period: 2, subject: 'English', teacher: 'Mrs. Sharma', room: 'Room 204' }
+        ]
+      };
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          var activeDay = 'Tue';
+
+          function render() {
+            var slots = TIMETABLE[activeDay] || [];
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Time Table</h1>' +
+                '<p class="page-subtitle">Class 10-A · Session 2025–26</p></div></div>' +
+              '<div class="pill-row">' +
+                days.map(function (d) {
+                  return '<button type="button" class="pill ' + (activeDay === d ? 'active' : '') + '" data-day="' + d + '">' + d + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="card">' +
+                slots.map(function (s) {
+                  return '<div class="period-card">' +
+                    '<div class="period-time">' + esc(s.time) + '<br>Period ' + s.period + '</div>' +
+                    '<div><div class="period-subject">' + esc(s.subject) + '</div>' +
+                    '<div class="period-meta">' + esc(s.teacher) + ' · ' + esc(s.room) + '</div></div>' +
+                  '</div>';
+                }).join('') +
+              '</div>';
+
+            var pills = root.querySelectorAll('[data-day]');
+            for (var i = 0; i < pills.length; i++) {
+              (function (b) {
+                b.addEventListener('click', function () { activeDay = b.getAttribute('data-day'); render(); });
+              })(pills[i]);
+            }
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

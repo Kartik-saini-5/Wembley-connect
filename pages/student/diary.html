@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Digital Diary</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="--mobile-max-width:600px;max-width:600px">
+    <div data-component="navbar" data-portal="student" data-title="Digital Diary" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Digital Diary…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      var DEFAULT_DIARY = [
+        { id: 1, subject: 'Mathematics', type: 'Classwork', title: 'Chapter 5 — Algebra', desc: 'Solved Exercise 5.2 Q1–Q8 in class. Revised identities and factorisation examples.', teacher: 'Mr. Verma', period: 'Period 1', date: '16 Dec 2025' },
+        { id: 2, subject: 'Mathematics', type: 'Homework', title: 'Exercise 5.2 — Remaining Questions', desc: 'Complete Q9–Q15 in notebook. Show all steps clearly.', teacher: 'Mr. Verma', due: '17 Dec 2025', date: '16 Dec 2025' },
+        { id: 3, subject: 'Science', type: 'Classwork', title: 'Chemical Reactions', desc: 'Notes on types of chemical reactions and balancing equations. Lab demonstration observed.', teacher: 'Dr. Gupta', period: 'Period 3', date: '16 Dec 2025' },
+        { id: 4, subject: 'English', type: 'Homework', title: 'Paragraph Writing', desc: 'Write a 150-word paragraph on "Importance of Discipline".', teacher: 'Mrs. Sharma', due: '18 Dec 2025', date: '16 Dec 2025' }
+      ];
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var subjectFilter = 'All Subjects';
+          var dateFilter = '';
+          var entries = [];
+
+          function loadEntries() {
+            var list = DEFAULT_DIARY.slice();
+            try {
+              var raw = localStorage.getItem('wc_teacher_publishing_v1');
+              if (raw) {
+                var pub = JSON.parse(raw);
+                if (Array.isArray(pub)) {
+                  pub.forEach(function (p, idx) {
+                    if (p.cls === 'Class 10' && p.section === 'A') {
+                      list.unshift({
+                        id: 'pub-' + (p.id || idx),
+                        subject: p.subject || 'Mathematics',
+                        type: p.type === 'Homework' ? 'Homework' : 'Classwork',
+                        title: p.title || 'Entry',
+                        desc: p.description || '',
+                        teacher: 'Mr. Verma',
+                        due: p.dueDate || '',
+                        date: p.date || '16 Dec 2025'
+                      });
+                    }
+                  });
+                }
+              }
+            } catch (e) {}
+            entries = list;
+          }
+          loadEntries();
+
+          function render() {
+            var filtered = entries.filter(function (e) {
+              if (subjectFilter !== 'All Subjects' && e.subject !== subjectFilter) return false;
+              if (dateFilter) {
+                var fDate = new Date(dateFilter).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                if (e.date !== fDate && e.date !== dateFilter) return false;
+              }
+              return true;
+            });
+
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Digital Diary</h1>' +
+                '<p class="page-subtitle">Daily classwork & homework entries</p></div></div>' +
+
+              '<div class="card student-filter-card">' +
+                '<div class="form-row">' +
+                  '<div class="form-group" style="margin-bottom:0"><label class="form-label" for="diaryDate">Select Date</label>' +
+                    '<input class="form-input" id="diaryDate" type="date" value="' + esc(dateFilter) + '"></div>' +
+                  '<div class="form-group" style="margin-bottom:0"><label class="form-label" for="diarySubject">Subject</label>' +
+                    '<select class="form-select" id="diarySubject">' +
+                      ['All Subjects', 'Mathematics', 'Science', 'English', 'Hindi'].map(function (s) {
+                        return '<option ' + (s === subjectFilter ? 'selected' : '') + '>' + s + '</option>';
+                      }).join('') +
+                    '</select></div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="section-title">' + (dateFilter ? 'Filtered Entries' : 'All Entries') + ' (' + filtered.length + ')</div>' +
+
+              (filtered.length ? filtered.map(function (e) {
+                return '<article class="card entry-card">' +
+                  '<div class="entry-head">' +
+                    '<span class="badge badge-primary">' + esc(e.subject) + '</span>' +
+                    '<span class="badge ' + (e.type === 'Homework' ? 'badge-warning' : 'badge-success') + '">' + esc(e.type) + '</span>' +
+                  '</div>' +
+                  '<div class="entry-title">' + esc(e.title) + '</div>' +
+                  '<p class="entry-desc">' + esc(e.desc) + '</p>' +
+                  '<div class="entry-meta">' +
+                    '<span>Teacher: ' + esc(e.teacher) + '</span>' +
+                    (e.period ? '<span>' + esc(e.period) + '</span>' : '') +
+                    (e.due ? '<span>Due: ' + esc(e.due) + '</span>' : '<span>Date: ' + esc(e.date) + '</span>') +
+                  '</div>' +
+                '</article>';
+              }).join('') : '<div class="empty-state"><div class="empty-state-title">No diary entries</div><div class="empty-state-text">Filter change karein.</div></div>');
+
+            var dateEl = root.querySelector('#diaryDate');
+            var subEl = root.querySelector('#diarySubject');
+            if (dateEl) dateEl.addEventListener('change', function (e2) { dateFilter = e2.target.value; render(); });
+            if (subEl) subEl.addEventListener('change', function (e2) { subjectFilter = e2.target.value; render(); });
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

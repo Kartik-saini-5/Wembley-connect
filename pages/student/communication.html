@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Message / Query Box</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="student">
+  <div class="mobile-shell" style="max-width:620px">
+    <div data-component="navbar" data-portal="student" data-title="Message / Query Box" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Query Box…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="student"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=17"></script>
+  <script src="../../js/components/modal.js?v=17"></script>
+  <script src="../../js/core/permissions.js?v=17"></script>
+  <script src="../../js/components/navbar.js?v=17"></script>
+  <script src="../../js/components/bottom-nav.js?v=17"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var Q_KEY = 'wc_student_queries_v1';
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      function loadQueries() {
+        try {
+          var raw = localStorage.getItem(Q_KEY);
+          if (raw) {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (e) {}
+        var def = [
+          { id: 1, subject: 'Mathematics', title: 'Doubt in Exercise 5.2 Q12', body: 'I am not able to understand the factorisation step in Q12. Can you please explain?', status: 'Replied', date: '15 Dec 2025', reply: 'Use the identity a² - b² = (a-b)(a+b). Bring Q12 in the next class, we will solve together.', replyBy: 'Mr. Verma', replyDate: '15 Dec 2025' },
+          { id: 2, subject: 'General School Office', title: 'Library Book Request', body: 'May I issue the Class 10 Science reference book from the library this week?', status: 'Open', date: '16 Dec 2025', reply: '', replyBy: '', replyDate: '' }
+        ];
+        try { localStorage.setItem(Q_KEY, JSON.stringify(def)); } catch (e) {}
+        return def;
+      }
+      function saveQueries(list) { try { localStorage.setItem(Q_KEY, JSON.stringify(list.slice(0, 50))); } catch (e) {} }
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession)
+            ? global.WCRoleGuard.getSession()
+            : (function () { try { return JSON.parse(localStorage.getItem('wembley:session') || 'null'); } catch (e) { return null; } })();
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.requireRole === 'function') {
+            if (!global.WCRoleGuard.requireRole(['student'], 'student')) return;
+          } else if (!session || session.role !== 'student') {
+            window.location.replace('../auth/student-login.html');
+            return;
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); global.Navbar.setUser({ fullName: 'Student Name' }); }
+          if (global.BottomNav) global.BottomNav.mountAll();
+
+          var root = document.getElementById('page-content');
+          var queries = loadQueries();
+
+          function render() {
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Message / Query Box</h1>' +
+                '<p class="page-subtitle">Ask the school staff a question</p></div></div>' +
+
+              '<div class="card mb-4">' +
+                '<div class="card-header"><div class="card-title">New Query</div></div>' +
+                '<div class="form-group"><label class="form-label" for="qSubject">Subject</label>' +
+                  '<select class="form-select" id="qSubject">' +
+                    '<option>Mathematics</option><option>Science</option><option>English</option><option>Fees / Accounts</option><option>General School Office</option>' +
+                  '</select></div>' +
+                '<div class="form-group"><label class="form-label" for="qMessage">Your Message</label>' +
+                  '<textarea class="form-textarea" id="qMessage" placeholder="Write your question clearly..."></textarea></div>' +
+                '<button type="button" class="btn btn-primary btn-block" id="sendQueryBtn">' +
+                  '<svg class="icon"><use href="#icon-send"></use></svg>Send Query</button>' +
+              '</div>' +
+
+              '<div class="section-title">Query History (' + queries.length + ')</div>' +
+
+              (queries.length ? queries.map(function (q) {
+                return '<article class="card query-thread">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<span class="badge badge-primary">' + esc(q.subject) + '</span>' +
+                    '<span class="badge ' + (q.status === 'Replied' ? 'badge-success' : q.status === 'Closed' ? 'badge-neutral' : 'badge-warning') + '">' + esc(q.status) + '</span>' +
+                  '</div>' +
+                  '<div class="text-sm font-semibold mt-2">' + esc(q.title || 'Student Query') + '</div>' +
+                  '<div class="query-bubble">' + esc(q.body) + '</div>' +
+                  (q.reply ? '<div class="q-reply-label">Staff Reply · ' + esc(q.replyBy || 'Staff') + ' · ' + esc(q.replyDate || '') + '</div>' +
+                    '<div class="query-bubble staff">' + esc(q.reply) + '</div>' : '') +
+                  '<div class="chat-meta mt-2">Submitted: ' + esc(q.date) + (q.reply ? '' : ' · Waiting for staff reply') + '</div>' +
+                '</article>';
+              }).join('') : '<div class="empty-state"><div class="empty-state-title">No queries yet</div></div>');
+
+            var btn = root.querySelector('#sendQueryBtn');
+            if (btn) {
+              btn.addEventListener('click', function () {
+                var subjEl = root.querySelector('#qSubject');
+                var msgEl = root.querySelector('#qMessage');
+                var msg = msgEl ? msgEl.value.trim() : '';
+                if (!msg) {
+                  if (global.Toast) global.Toast.error('Message likhna zaroori hai');
+                  if (msgEl) msgEl.focus();
+                  return;
+                }
+                var subject = subjEl ? subjEl.value : 'General School Office';
+                var title = msg.split('\n')[0].slice(0, 42) + (msg.length > 42 ? '…' : '');
+                queries.unshift({
+                  id: Date.now(),
+                  subject: subject,
+                  title: title,
+                  body: msg,
+                  status: 'Open',
+                  date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                  reply: '', replyBy: '', replyDate: ''
+                });
+                saveQueries(queries);
+                if (global.Toast) global.Toast.success('Query submitted to school staff');
+                render();
+              });
+            }
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>
