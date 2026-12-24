@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Settings & Reports</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="admin" class="has-sidebar">
+  <div class="app-shell">
+    <div data-component="sidebar" data-portal="admin"></div>
+    <div class="app-main">
+      <div data-component="navbar" data-portal="admin" data-title="Admin Portal" data-show-menu="true"></div>
+      <main class="admin-content" id="page-content">
+        <div class="admin-page-head">
+          <div>
+            <h1 class="page-title">Settings & Reports</h1>
+            <p class="page-subtitle">Reports, audit logs and application settings</p>
+          </div>
+        </div>
+        <div id="reports-root" class="mb-6">
+          <p id="boot-status" style="color:#64748B;font-size:14px">Loading Reports…</p>
+        </div>
+        <div id="settings-root"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/components/toast.js"></script>
+  <script src="../../js/components/modal.js"></script>
+  <script src="../../js/components/navbar.js"></script>
+  <script src="../../js/components/sidebar.js"></script>
+  <script src="../../js/admin/reports.js"></script>
+  <script src="../../js/admin/settings.js"></script>
+  <script>
+    window.addEventListener('load', function () {
+      try {
+        Navbar.initTheme(); Navbar.mountAll(); Sidebar.mountAll();
+        Navbar.setUser({ fullName: 'Administrator' });
+        document.addEventListener('wembley:logout', function () {
+          Modal.confirm({
+            title: 'Log out of Admin Portal?', message: 'You will be returned to the Admin login screen.',
+            confirmText: 'Log out', danger: true,
+            onConfirm: function () { window.location.href = '../auth/admin-login.html'; }
+          });
+        });
+        window.AdminReports.mount(document.getElementById('reports-root'));
+        window.AdminSettings.mount(document.getElementById('settings-root'));
+      } catch (err) {
+        var el = document.getElementById('boot-status');
+        if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+      }
+    });
+  </script>
+</body>
+</html>

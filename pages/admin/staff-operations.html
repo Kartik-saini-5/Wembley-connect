@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Staff Operations</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="admin" class="has-sidebar">
+  <div class="app-shell">
+    <div data-component="sidebar" data-portal="admin"></div>
+    <div class="app-main">
+      <div data-component="navbar" data-portal="admin" data-title="Admin Portal" data-show-menu="true"></div>
+      <main class="admin-content" id="page-content">
+        <div style="padding:20px">
+          <p id="boot-status" style="color:#64748B;font-size:14px">Loading Staff Operations…</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/components/toast.js?v=6"></script>
+  <script src="../../js/components/modal.js?v=6"></script>
+  <script src="../../js/components/navbar.js?v=6"></script>
+  <script src="../../js/components/sidebar.js?v=6"></script>
+  <script src="../../js/admin/staff-operations.js?v=6"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var ROOT = '../../';
+
+      /* Fallback Toast */
+      if (!global.Toast) {
+        var CONTAINER_ID = 'wc-toast-container';
+        function ensureContainer() {
+          var c = document.getElementById(CONTAINER_ID);
+          if (!c) {
+            c = document.createElement('div');
+            c.id = CONTAINER_ID;
+            c.className = 'toast-container';
+            c.setAttribute('aria-live', 'polite');
+            document.body.appendChild(c);
+          }
+          return c;
+        }
+        function showToast(message, opts) {
+          opts = opts || {};
+          var type = opts.type || 'info';
+          var title = opts.title || '';
+          var duration = opts.duration != null ? opts.duration : 4000;
+          var c = ensureContainer();
+          var toast = document.createElement('div');
+          toast.className = 'toast toast-' + type;
+          toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+          var content = document.createElement('div');
+          content.className = 'toast-content';
+          if (title) {
+            var t = document.createElement('div');
+            t.className = 'toast-title';
+            t.textContent = title;
+            content.appendChild(t);
+          }
+          var m = document.createElement('div');
+          m.className = title ? 'toast-message' : '';
+          m.textContent = String(message == null ? '' : message);
+          content.appendChild(m);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-close btn-icon btn-sm';
+          btn.setAttribute('aria-label', 'Dismiss');
+          btn.innerHTML = '<svg class="icon icon-sm"><use href="' + ROOT + 'assets/icons/icon-placeholder.svg#icon-close"></use></svg>';
+          btn.addEventListener('click', function () { if (toast.parentNode) toast.parentNode.removeChild(toast); });
+          toast.appendChild(content);
+          toast.appendChild(btn);
+          c.appendChild(toast);
+          if (duration > 0) setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, duration);
+        }
+        global.Toast = {
+          show: showToast,
+          success: function (m, t) { showToast(m, { type: 'success', title: t || 'Success' }); },
+          error: function (m, t) { showToast(m, { type: 'error', title: t || 'Error', duration: 5500 }); },
+          warning: function (m, t) { showToast(m, { type: 'warning', title: t || 'Warning', duration: 5000 }); },
+          info: function (m, t) { showToast(m, { type: 'info', title: t || '' }); }
+        };
+      }
+
+      /* Fallback Modal */
+      if (!global.Modal || typeof global.Modal.open !== 'function') {
+        var activeModal = null;
+        function el(tag, cls, attrs) {
+          var e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] != null) e.setAttribute(k, attrs[k]); });
+          return e;
+        }
+        function closeModal() {
+          if (!activeModal) return;
+          if (activeModal.overlay && activeModal.overlay.parentNode) activeModal.overlay.parentNode.removeChild(activeModal.overlay);
+          document.removeEventListener('keydown', activeModal.keyHandler);
+          activeModal = null;
+        }
+        function openModal(options) {
+          options = options || {};
+          closeModal();
+          var title = options.title || '';
+          var bodyHTML = options.bodyHTML || '';
+          var confirmText = options.confirmText || 'Confirm';
+          var cancelText = options.cancelText || 'Cancel';
+          var danger = !!options.danger;
+          var showCancel = options.showCancel !== false;
+          var onConfirm = options.onConfirm || null;
+          var onCancel = options.onCancel || null;
+
+          var overlay = el('div', 'modal-overlay', { role: 'dialog', 'aria-modal': 'true', 'aria-label': title || 'Dialog' });
+          var modal = el('div', 'modal');
+          var header = el('div', 'modal-header');
+          var titleEl = el('h2', 'modal-title');
+          titleEl.textContent = title;
+          var closeBtn = el('button', 'btn btn-ghost btn-icon btn-sm', { type: 'button', 'aria-label': 'Close' });
+          closeBtn.innerHTML = '<svg class="icon icon-sm"><use href="' + ROOT + 'assets/icons/icon-placeholder.svg#icon-close"></use></svg>';
+          header.appendChild(titleEl); header.appendChild(closeBtn);
+
+          var body = el('div', 'modal-body');
+          body.innerHTML = bodyHTML;
+
+          var footer = el('div', 'modal-footer');
+          var cancelBtn = null;
+          if (showCancel) {
+            cancelBtn = el('button', 'btn btn-outline', { type: 'button' });
+            cancelBtn.textContent = cancelText;
+            footer.appendChild(cancelBtn);
+          }
+          var confirmBtn = el('button', 'btn ' + (danger ? 'btn-danger' : 'btn-primary'), { type: 'button' });
+          confirmBtn.textContent = confirmText;
+          footer.appendChild(confirmBtn);
+
+          modal.appendChild(header); modal.appendChild(body); modal.appendChild(footer);
+          overlay.appendChild(modal);
+
+          function closeByUser() {
+            if (typeof onCancel === 'function') onCancel();
+            closeModal();
+          }
+          closeBtn.addEventListener('click', closeByUser);
+          if (cancelBtn) cancelBtn.addEventListener('click', closeByUser);
+          overlay.addEventListener('click', function (e) { if (e.target === overlay) closeByUser(); });
+
+          confirmBtn.addEventListener('click', function () {
+            if (typeof onConfirm !== 'function') { closeModal(); return; }
+            confirmBtn.disabled = true;
+            var res;
+            try {
+              res = onConfirm({ modalEl: modal, bodyEl: body, close: closeModal });
+            } catch (err) {
+              confirmBtn.disabled = false;
+              if (global.Toast) global.Toast.error(err && err.message ? err.message : 'Error');
+              return;
+            }
+            confirmBtn.disabled = false;
+            if (res !== false) closeModal();
+          });
+
+          var keyHandler = function (e) {
+            if (e.key === 'Escape') { e.preventDefault(); closeByUser(); }
+          };
+          document.addEventListener('keydown', keyHandler);
+          document.body.appendChild(overlay);
+          activeModal = { overlay: overlay, keyHandler: keyHandler };
+
+          var first = modal.querySelector('input, select, textarea, button.btn-primary, button.btn-danger');
+          if (first) first.focus();
+          return { close: closeModal, modal: modal };
+        }
+        global.Modal = {
+          open: openModal,
+          close: closeModal,
+          confirm: function (opts) {
+            opts = opts || {};
+            return openModal({
+              title: opts.title || 'Are you sure?',
+              bodyHTML: '<p class="text-sm text-muted">' + String(opts.message || 'This action cannot be undone.') + '</p>',
+              confirmText: opts.confirmText || 'Confirm',
+              cancelText: opts.cancelText || 'Cancel',
+              danger: !!opts.danger,
+              onConfirm: opts.onConfirm,
+              onCancel: opts.onCancel
+            });
+          }
+        };
+      }
+
+      /* Fallback AdminStaffOperations with auto-open publish */
+      if (!global.AdminStaffOperations || typeof global.AdminStaffOperations.mount !== 'function') {
+        var STORE_KEY = 'wc_admin_ops_v1';
+        var AUDIT_KEY = 'wc_admin_audit_v1';
+        var DEFAULT_OPS = {
+          staffAttendance: { present: 40, absent: 2, leave: 1 },
+          substitutions: [
+            { id: 1, cls: 'Class 9-B', section: 'B', period: 'Period 4', subject: 'Mathematics', teacher: 'Mr. Verma', date: '16 Dec 2025', reason: 'Medical appointment', status: 'Pending', substitute: '—' },
+            { id: 2, cls: 'Class 10-A', section: 'A', period: 'Period 2', subject: 'English', teacher: 'Mrs. Sharma', date: '16 Dec 2025', reason: 'Official duty', status: 'Assigned', substitute: 'Mrs. Gupta' }
+          ],
+          concerns: [
+            { id: 1, category: 'Behaviour', cls: 'Class 9-B', student: 'Roll 11', date: '16 Dec 2025', priority: 'High', status: 'Open', description: 'Classroom disruption during Period 3; guardian meeting recommended.', assigned: 'Not assigned', resolution: '' }
+          ],
+          notices: [
+            { id: 1, title: 'Parent-Teacher Meeting — 20 Dec 2025', scope: 'School-wide', body: 'PTM will be held on Saturday, 20 December 2025 from 9:00 AM to 12:00 PM.', pinned: true, date: '15 Dec 2025' },
+            { id: 2, title: 'Winter Vacation — 25 Dec to 1 Jan', scope: 'School-wide', body: 'School will remain closed for winter vacation from 25 December 2025 to 1 January 2026.', pinned: false, date: '12 Dec 2025' }
+          ]
+        };
+        var AVAILABLE_TEACHERS = ['Mrs. Gupta', 'Mr. Singh', 'Ms. Khan', 'Dr. Gupta', 'Mr. Yadav'];
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function todayLabel() { return new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+        function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_OPS)); }
+        function normalize(raw) {
+          var def = cloneDefault();
+          if (!raw || typeof raw !== 'object') return def;
+          var data = {};
+          data.staffAttendance = (raw.staffAttendance && typeof raw.staffAttendance === 'object')
+            ? { present: Number(raw.staffAttendance.present) || 0, absent: Number(raw.staffAttendance.absent) || 0, leave: Number(raw.staffAttendance.leave) || 0 }
+            : def.staffAttendance;
+          data.substitutions = Array.isArray(raw.substitutions) ? raw.substitutions : def.substitutions;
+          data.concerns = Array.isArray(raw.concerns) ? raw.concerns : def.concerns;
+          data.notices = Array.isArray(raw.notices) ? raw.notices : def.notices;
+          return data;
+        }
+        function loadOps() {
+          var raw = null;
+          try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+          var d = normalize(raw);
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch (e) {}
+          return d;
+        }
+        function saveOps(d) { try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch (e) {} }
+        function logAudit(action, entity, details) {
+          try {
+            var list = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]');
+            list.unshift({ ts: new Date().toLocaleString('en-IN'), actor: 'Admin', action: action, entity: entity, details: details });
+            localStorage.setItem(AUDIT_KEY, JSON.stringify(list.slice(0, 100)));
+          } catch (e) {}
+        }
+
+        function openPublishModal(ops, refresh) {
+          Modal.open({
+            title: 'Publish School Notice (Board 2)',
+            bodyHTML:
+              '<div class="form-group"><label class="form-label" for="bnTitle">Title <span class="required">*</span></label>' +
+                '<input class="form-input" id="bnTitle" placeholder="e.g. Republic Day Celebration" autocomplete="off"></div>' +
+              '<div class="form-group"><label class="form-label" for="bnBody">Message <span class="required">*</span></label>' +
+                '<textarea class="form-textarea" id="bnBody" placeholder="Write notice details..."></textarea></div>' +
+              '<div class="form-row">' +
+                '<div class="form-group"><label class="form-label" for="bnScope">Scope</label><select class="form-select" id="bnScope">' +
+                  '<option>School-wide</option><option>Class 10-A</option><option>Class 9-B</option><option>Class 12 (Science)</option>' +
+                '</select></div>' +
+                '<div class="form-group"><label class="form-label" for="bnPin">Pin Notice</label><select class="form-select" id="bnPin">' +
+                  '<option value="false">No</option><option value="true">Yes (Pinned)</option>' +
+                '</select></div>' +
+              '</div>',
+            confirmText: 'Publish Notice',
+            cancelText: 'Cancel',
+            onConfirm: function (ctx) {
+              var b = ctx.bodyEl;
+              var titleEl = b.querySelector('#bnTitle');
+              var bodyEl = b.querySelector('#bnBody');
+              var title = titleEl ? titleEl.value.trim() : '';
+              var bodyText = bodyEl ? bodyEl.value.trim() : '';
+              if (!title || !bodyText) {
+                Toast.error('Title aur Message dono required hain');
+                if (!title && titleEl) titleEl.focus();
+                else if (bodyEl) bodyEl.focus();
+                return false;
+              }
+              ops.notices = Array.isArray(ops.notices) ? ops.notices : [];
+              ops.notices.unshift({
+                id: Date.now(),
+                title: title,
+                body: bodyText,
+                scope: b.querySelector('#bnScope').value,
+                pinned: b.querySelector('#bnPin').value === 'true',
+                date: todayLabel()
+              });
+              saveOps(ops);
+              logAudit('notice.published', title, 'Scope: ' + ops.notices[0].scope);
+              refresh();
+              Toast.success('Notice published to Board 2');
+              return true;
+            }
+          });
+        }
+
+        function mount(root) {
+          if (!root) return;
+          var ops = loadOps();
+          var icon = function (n) { return ROOT + 'assets/icons/icon-placeholder.svg#' + n; };
+
+          function render() {
+            root.innerHTML =
+              '<div class="admin-page-head">' +
+                '<div><h1 class="page-title">Staff Operations</h1><p class="page-subtitle">Staff attendance, substitutions, concerns & Notice Board 2</p></div>' +
+              '</div>' +
+
+              '<div class="card mb-4" id="notice-board">' +
+                '<div class="card-header">' +
+                  '<div class="card-title"><svg class="icon"><use href="' + icon('icon-megaphone') + '"></use></svg>School-wide Notice Board 2</div>' +
+                  '<button type="button" class="btn btn-primary btn-sm" id="publishNoticeBtn">+ Publish Notice</button>' +
+                '</div>' +
+                '<div class="notice-board-list">' +
+                  (ops.notices.length ? ops.notices.map(function (n) {
+                    return '<div class="notice-board-item">' +
+                      '<div class="flex items-center gap-2 flex-wrap">' +
+                        (n.pinned ? '<span class="badge badge-danger">Pinned</span>' : '') +
+                        '<span class="badge badge-primary">' + esc(n.scope) + '</span>' +
+                        '<span class="text-xs text-muted">' + esc(n.date) + '</span>' +
+                      '</div>' +
+                      '<div class="notice-board-title mt-2">' + esc(n.title) + '</div>' +
+                      '<div class="notice-board-meta">' + esc(n.body) + '</div>' +
+                      '<div class="mt-2"><button type="button" class="btn btn-ghost btn-sm" data-del-notice="' + n.id + '">Remove</button></div>' +
+                    '</div>';
+                  }).join('') : '<div class="empty-state"><div class="empty-state-text">Koi notice publish nahi hua.</div></div>') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="card mb-4">' +
+                '<div class="card-header"><div class="card-title">Staff Attendance — Today</div><button type="button" class="btn btn-outline btn-sm" id="editStaffAttBtn">Update Attendance</button></div>' +
+                '<div class="grid grid-3 mb-4">' +
+                  '<div class="stat-card"><div class="stat-value text-success">' + ops.staffAttendance.present + '</div><div class="stat-label">Present</div></div>' +
+                  '<div class="stat-card"><div class="stat-value text-danger">' + ops.staffAttendance.absent + '</div><div class="stat-label">Absent</div></div>' +
+                  '<div class="stat-card"><div class="stat-value text-warning">' + ops.staffAttendance.leave + '</div><div class="stat-label">On Leave</div></div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="card">' +
+                '<div class="card-header"><div class="card-title">Period Substitution Requests</div></div>' +
+                (ops.substitutions.length ? ops.substitutions.map(function (s) {
+                  return '<article class="card sub-card" style="box-shadow:none">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                      '<span class="badge badge-primary">' + esc(s.cls) + ' · ' + esc(s.period) + '</span>' +
+                      '<span class="badge ' + (s.status === 'Assigned' ? 'badge-success' : 'badge-warning') + '">' + esc(s.status) + '</span>' +
+                    '</div>' +
+                    '<div class="sub-grid">' +
+                      '<div><div class="sub-label">Regular Teacher</div><div class="sub-value">' + esc(s.teacher) + '</div></div>' +
+                      '<div><div class="sub-label">Subject</div><div class="sub-value">' + esc(s.subject) + '</div></div>' +
+                      '<div><div class="sub-label">Reason</div><div class="sub-value">' + esc(s.reason) + '</div></div>' +
+                      '<div><div class="sub-label">Substitute</div><div class="sub-value">' + esc(s.substitute) + '</div></div>' +
+                    '</div>' +
+                  '</article>';
+                }).join('') : '<div class="empty-state"><div class="empty-state-text">No substitution requests.</div></div>') +
+              '</div>';
+
+            var pubBtn = root.querySelector('#publishNoticeBtn');
+            if (pubBtn) {
+              pubBtn.addEventListener('click', function () {
+                openPublishModal(ops, render);
+              });
+            }
+
+            var delBtns = root.querySelectorAll('[data-del-notice]');
+            for (var i = 0; i < delBtns.length; i++) {
+              (function (btn) {
+                btn.addEventListener('click', function () {
+                  var id = Number(btn.dataset.delNotice);
+                  ops.notices = ops.notices.filter(function (n) { return n.id !== id; });
+                  saveOps(ops);
+                  logAudit('notice.deleted', String(id), 'Notice removed from Board 2');
+                  render();
+                  Toast.success('Notice removed');
+                });
+              })(delBtns[i]);
+            }
+          }
+
+          render();
+
+          // Auto-open publish modal when coming from Dashboard (?publish=1)
+          if (window.location.search.indexOf('publish=1') !== -1) {
+            setTimeout(function () { openPublishModal(ops, render); }, 120);
+          }
+        }
+
+        global.AdminStaffOperations = { mount: mount };
+      }
+
+      window.addEventListener('load', function () {
+        try {
+          if (global.Navbar) {
+            if (global.Navbar.initTheme) global.Navbar.initTheme();
+            if (global.Navbar.mountAll) global.Navbar.mountAll();
+            if (global.Navbar.setUser) {
+              var s = global.Navbar.getSession ? global.Navbar.getSession() : null;
+              global.Navbar.setUser({ fullName: s && s.name ? s.name : 'Administrator' });
+            }
+          }
+          if (global.Sidebar && global.Sidebar.mountAll) global.Sidebar.mountAll();
+
+          document.addEventListener('wembley:logout', function () {
+            if (global.Modal) {
+              global.Modal.confirm({
+                title: 'Log out of Admin Portal?',
+                message: 'You will be returned to the Admin login screen.',
+                confirmText: 'Log out',
+                danger: true,
+                onConfirm: function () { window.location.href = '../auth/admin-login.html'; }
+              });
+            } else {
+              window.location.href = '../auth/admin-login.html';
+            }
+          });
+
+          if (!global.AdminStaffOperations || typeof global.AdminStaffOperations.mount !== 'function') {
+            throw new Error('AdminStaffOperations module load nahi hua.');
+          }
+          global.AdminStaffOperations.mount(document.getElementById('page-content'));
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>
