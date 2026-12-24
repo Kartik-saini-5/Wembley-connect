@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Staff Connect</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <style>
+    .chat-composer-row .btn { flex-shrink: 0; }
+    .msg-admin-del { margin-top: 6px; }
+    .msg-admin-del .btn { color: var(--color-danger); border-color: var(--color-danger); min-height: 30px; padding: 4px 10px; font-size: 11px; }
+    .chat-bubble-wrap.own .msg-admin-del .btn { color: #fff; border-color: rgba(255,255,255,.6); }
+  </style>
+</head>
+<body data-portal="teacher">
+  <div class="mobile-shell" id="teacher-shell" style="max-width:820px">
+    <div data-component="navbar" data-portal="teacher" data-title="Staff Connect" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Staff Connect…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="teacher"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=12"></script>
+  <script src="../../js/components/modal.js?v=12"></script>
+  <script src="../../js/core/permissions.js?v=12"></script>
+  <script src="../../js/components/navbar.js?v=12"></script>
+  <script src="../../js/components/sidebar.js?v=12"></script>
+  <script src="../../js/components/bottom-nav.js?v=12"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var IS_ADMIN = false;
+      var ROOT = '../../';
+      var CHAT_KEY = 'wc_staff_chat_v1';
+      var ANN_KEY = 'wc_staff_announcements_v1';
+      var UNREAD_KEY = 'wc_staff_unread_v1';
+
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function readJSON(key, fb) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function writeJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+      function defaultMessages() {
+        return [
+          { id: 1, sender: 'Principal', role: 'Admin', text: 'Staff meeting today at 3:30 PM in the conference room.', time: '9:10 AM', own: false, attachment: '' },
+          { id: 2, sender: 'Mrs. Sharma', role: 'Teacher', text: 'Noted, Ma\'am. Class 10-A English period adjusted.', time: '9:18 AM', own: false, attachment: '' }
+        ];
+      }
+      function defaultAnnouncements() {
+        return [
+          { id: 1, title: 'Staff Meeting — 3:30 PM', body: 'All teachers must attend the staff meeting today.', type: 'Meeting', date: '16 Dec 2025', author: 'Principal' }
+        ];
+      }
+
+      /* Unconditional robust StaffRealtime override */
+      global.StaffRealtime = {
+        loadMessages: function () {
+          var m = readJSON(CHAT_KEY, null);
+          if (!Array.isArray(m) || !m.length) m = defaultMessages();
+          m = m.map(function (x, i) {
+            if (!x || typeof x !== 'object') return { id: Date.now() + i, sender: 'Staff', text: '', time: '', own: false };
+            if (x.id == null) x.id = Date.now() + i;
+            return x;
+          });
+          writeJSON(CHAT_KEY, m);
+          return m;
+        },
+        saveMessages: function (l) { writeJSON(CHAT_KEY, (l || []).slice(-100)); },
+        deleteMessage: function (id) {
+          var list = global.StaffRealtime.loadMessages().filter(function (x) {
+            return String(x.id) !== String(id);
+          });
+          global.StaffRealtime.saveMessages(list);
+          return list;
+        },
+        loadAnnouncements: function () {
+          var a = readJSON(ANN_KEY, null);
+          if (!Array.isArray(a) || !a.length) a = defaultAnnouncements();
+          writeJSON(ANN_KEY, a);
+          return a;
+        },
+        saveAnnouncements: function (l) { writeJSON(ANN_KEY, (l || []).slice(0, 50)); },
+        getUnread: function () { var n = readJSON(UNREAD_KEY, 2); return typeof n === 'number' ? n : 2; },
+        setUnread: function (n) { writeJSON(UNREAD_KEY, Math.max(0, Number(n) || 0)); }
+      };
+
+      global.StaffConnect = {
+        mount: function (root) {
+          if (!root) return;
+          var activeTab = 'General Staff Group';
+
+          function doDeleteMessage(id, done) {
+            global.StaffRealtime.deleteMessage(id);
+            if (global.Toast) global.Toast.success('Message deleted by Admin');
+            if (typeof done === 'function') done();
+          }
+
+          function render() {
+            var messages = global.StaffRealtime.loadMessages();
+            var announcements = global.StaffRealtime.loadAnnouncements();
+            var unread = global.StaffRealtime.getUnread();
+
+            root.innerHTML =
+              '<div class="page-header">' +
+                '<div><h1 class="page-title">Staff Connect — General Staff Group</h1>' +
+                  '<p class="page-subtitle">' + (IS_ADMIN ? 'Admin access · moderation enabled' : 'Private — Teachers & Admin only') + '</p></div>' +
+                '<span class="private-badge"><svg class="icon icon-sm"><use href="#icon-lock"></use></svg>' + (IS_ADMIN ? 'Admin · Moderation' : 'Staff Only') + '</span>' +
+              '</div>' +
+              '<div class="private-banner"><svg class="icon icon-sm"><use href="#icon-shield"></use></svg>' +
+                (IS_ADMIN ? 'Admin moderation: aap kisi bhi message ko delete kar sakte hain. Students have zero access.' : 'Authorized Teachers only. Admin Portal restricted.') +
+              '</div>' +
+              '<div class="card mb-4">' +
+                '<div class="tabs">' +
+                  '<button type="button" class="tab-btn ' + (activeTab === 'General Staff Group' ? 'active' : '') + '" data-tab="General Staff Group">General Staff Group ' + (unread > 0 ? '<span class="unread-dot">' + unread + '</span>' : '') + '</button>' +
+                  '<button type="button" class="tab-btn ' + (activeTab === 'Announcements' ? 'active' : '') + '" data-tab="Announcements">Announcements</button>' +
+                '</div>' +
+                '<div id="staffTabContent"></div>' +
+              '</div>' +
+              '<div class="teacher-actions-grid">' +
+                '<a class="teacher-action-card" href="substitutions.html"><div class="teacher-action-icon"><svg class="icon"><use href="#icon-timetable"></use></svg></div><div class="teacher-action-title">Period Substitutions</div><div class="teacher-action-sub">Request / assign substitutes</div></a>' +
+                '<a class="teacher-action-card" href="student-concerns.html"><div class="teacher-action-icon"><svg class="icon"><use href="#icon-shield"></use></svg></div><div class="teacher-action-title">Student Concerns</div><div class="teacher-action-sub">Restricted reporting</div></a>' +
+                (IS_ADMIN
+                  ? '<a class="teacher-action-card" href="../admin/dashboard.html"><div class="teacher-action-icon"><svg class="icon"><use href="#icon-home"></use></svg></div><div class="teacher-action-title">Admin Dashboard</div><div class="teacher-action-sub">School overview</div></a>' +
+                    '<a class="teacher-action-card" href="../admin/staff-operations.html"><div class="teacher-action-icon"><svg class="icon"><use href="#icon-staff"></use></svg></div><div class="teacher-action-title">Staff Operations</div><div class="teacher-action-sub">Attendance, subs & concerns</div></a>'
+                  : '<a class="teacher-action-card" href="../teacher/dashboard.html"><div class="teacher-action-icon"><svg class="icon"><use href="#icon-home"></use></svg></div><div class="teacher-action-title">Teacher Dashboard</div><div class="teacher-action-sub">Classes & publishing</div></a>' +
+                    '<a class="teacher-action-card" href="../teacher/timetable.html"><div class="teacher-action-icon"><svg class="icon"><use href="#icon-calendar"></use></svg></div><div class="teacher-action-title">My Timetable</div><div class="teacher-action-sub">Weekly period schedule</div></a>') +
+              '</div>';
+
+            var tabBody = root.querySelector('#staffTabContent');
+
+            if (activeTab === 'General Staff Group') {
+              tabBody.innerHTML =
+                '<div class="chat-list" id="staffChatList">' +
+                  (messages.length ? messages.map(function (m) {
+                    var delBtn = IS_ADMIN
+                      ? '<div class="msg-admin-del"><button type="button" class="btn btn-outline btn-sm" data-del-msg="' + m.id + '">Delete message</button></div>'
+                      : '';
+                    return '<div class="chat-bubble-wrap ' + (m.own ? 'own' : '') + '">' +
+                      '<span class="chat-meta">' + esc(m.sender) + (m.role ? ' (' + esc(m.role) + ')' : '') + ' · ' + esc(m.time || '') + '</span>' +
+                      '<div class="chat-bubble">' + esc(m.text) +
+                        (m.attachment ? '<div class="chat-attachment-chip"><svg class="icon icon-sm"><use href="#icon-download"></use></svg>' + esc(m.attachment) + '</div>' : '') +
+                        delBtn +
+                      '</div></div>';
+                  }).join('') : '<div class="empty-state"><div class="empty-state-text">No messages yet.</div></div>') +
+                '</div>' +
+                '<div class="chat-composer-row">' +
+                  '<input type="file" id="chatFileInput" style="display:none">' +
+                  '<button type="button" class="btn btn-ghost btn-icon" id="chatAttachBtn" aria-label="Attach file" title="Attach file"><svg class="icon"><use href="#icon-upload"></use></svg></button>' +
+                  '<textarea class="form-textarea" id="chatInput" placeholder="Write message to staff group..."></textarea>' +
+                  '<button type="button" class="btn btn-primary" id="chatSendBtn"><svg class="icon icon-sm"><use href="#icon-send"></use></svg><span>Send</span></button>' +
+                '</div>';
+
+              var pendingAttachment = '';
+              var attachBtn = root.querySelector('#chatAttachBtn');
+              var fileInput = root.querySelector('#chatFileInput');
+              if (attachBtn && fileInput) {
+                attachBtn.addEventListener('click', function () { fileInput.click(); });
+                fileInput.addEventListener('change', function (e) {
+                  if (e.target.files && e.target.files[0]) {
+                    pendingAttachment = e.target.files[0].name;
+                    if (global.Toast) global.Toast.info('Attachment ready: ' + pendingAttachment);
+                  }
+                });
+              }
+
+              function sendMsg() {
+                var input = root.querySelector('#chatInput');
+                if (!input) return;
+                var text = input.value.trim();
+                if (!text && !pendingAttachment) { if (global.Toast) global.Toast.error('Message add karein'); return; }
+                var list = global.StaffRealtime.loadMessages();
+                list.push({
+                  id: Date.now(),
+                  sender: IS_ADMIN ? 'Admin' : 'You',
+                  role: IS_ADMIN ? 'Admin' : 'Teacher',
+                  text: text || '(Attachment)',
+                  time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                  own: true, attachment: pendingAttachment
+                });
+                global.StaffRealtime.saveMessages(list);
+                global.StaffRealtime.setUnread(0);
+                if (global.Toast) global.Toast.success('Message sent');
+                render();
+              }
+              var sendBtn = root.querySelector('#chatSendBtn');
+              var chatInput = root.querySelector('#chatInput');
+              if (sendBtn) sendBtn.addEventListener('click', sendMsg);
+              if (chatInput) chatInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+              });
+
+              /* Delete via delegation on tabBody */
+              tabBody.addEventListener('click', function (e) {
+                var btn = e.target.closest ? e.target.closest('[data-del-msg]') : null;
+                if (!btn) return;
+                e.preventDefault();
+                var mid = btn.getAttribute('data-del-msg');
+                if (global.Modal && typeof global.Modal.open === 'function') {
+                  global.Modal.open({
+                    title: 'Delete message?',
+                    bodyHTML: '<p class="text-sm text-muted">Ye message General Staff Group se permanently remove ho jayega. Action undo nahi hoga.</p>',
+                    confirmText: 'Delete',
+                    cancelText: 'Cancel',
+                    danger: true,
+                    onConfirm: function () {
+                      doDeleteMessage(mid, render);
+                      return true;
+                    }
+                  });
+                } else if (window.confirm('Delete this message?')) {
+                  doDeleteMessage(mid, render);
+                }
+              });
+            } else {
+              tabBody.innerHTML =
+                '<div class="mb-3"><button type="button" class="btn btn-primary btn-sm" id="newAnnBtn">+ New Staff Announcement</button></div>' +
+                announcements.map(function (a) {
+                  return '<div class="notice-board-item">' +
+                    '<div class="flex items-center gap-2 flex-wrap"><span class="badge badge-primary">' + esc(a.type || 'Notice') + '</span>' +
+                    '<span class="text-xs text-muted">' + esc(a.date) + ' · ' + esc(a.author || 'Admin') + '</span></div>' +
+                    '<div class="notice-board-title mt-2">' + esc(a.title) + '</div>' +
+                    '<div class="notice-board-meta">' + esc(a.body) + '</div></div>';
+                }).join('');
+
+              var newAnnBtn = root.querySelector('#newAnnBtn');
+              if (newAnnBtn) newAnnBtn.addEventListener('click', function () {
+                global.Modal.open({
+                  title: 'New Staff Announcement',
+                  bodyHTML:
+                    '<div class="form-group"><label class="form-label">Title</label><input class="form-input" id="annTitle"></div>' +
+                    '<div class="form-group"><label class="form-label">Type</label><select class="form-select" id="annType"><option>Meeting</option><option>Timetable</option><option>General</option><option>Urgent</option></select></div>' +
+                    '<div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="annBody"></textarea></div>',
+                  confirmText: 'Publish',
+                  onConfirm: function (ctx) {
+                    var b = ctx.bodyEl;
+                    var t = b.querySelector('#annTitle').value.trim();
+                    var body = b.querySelector('#annBody').value.trim();
+                    if (!t || !body) { if (global.Toast) global.Toast.error('Title & Message required'); return false; }
+                    var list = global.StaffRealtime.loadAnnouncements();
+                    list.unshift({
+                      id: Date.now(), title: t, body: body,
+                      type: b.querySelector('#annType').value,
+                      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                      author: IS_ADMIN ? 'Admin' : 'Staff'
+                    });
+                    global.StaffRealtime.saveAnnouncements(list);
+                    if (global.Toast) global.Toast.success('Announcement published');
+                    render();
+                    return true;
+                  }
+                });
+              });
+            }
+
+            var tabs = root.querySelectorAll('[data-tab]');
+            for (var i = 0; i < tabs.length; i++) {
+              (function (b) {
+                b.addEventListener('click', function () {
+                  activeTab = b.getAttribute('data-tab');
+                  if (activeTab === 'General Staff Group') global.StaffRealtime.setUnread(0);
+                  render();
+                });
+              })(tabs[i]);
+            }
+
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        }
+      };
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && global.WCRoleGuard.getSession) ? global.WCRoleGuard.getSession()
+            : (global.Navbar && global.Navbar.getSession ? global.Navbar.getSession() : null);
+
+          if (!session || (session.role !== 'teacher' && session.role !== 'admin')) {
+            if (global.WCRoleGuard) global.WCRoleGuard.requireRole(['teacher', 'admin'], 'teacher');
+            else window.location.replace('../auth/teacher-login.html');
+            return;
+          }
+
+          IS_ADMIN = session.role === 'admin';
+
+          if (IS_ADMIN) {
+            document.body.setAttribute('data-portal', 'admin');
+            document.body.classList.add('has-sidebar');
+            document.body.innerHTML =
+              '<div class="app-shell">' +
+                '<div data-component="sidebar" data-portal="admin"></div>' +
+                '<div class="app-main">' +
+                  '<div data-component="navbar" data-portal="admin" data-title="Staff Connect" data-show-menu="true"></div>' +
+                  '<main class="admin-content" id="page-content"></main>' +
+                '</div>' +
+              '</div>';
+          }
+
+          if (global.Navbar) { global.Navbar.initTheme(); global.Navbar.mountAll(); }
+          if (IS_ADMIN) { if (global.Sidebar) global.Sidebar.mountAll(); }
+          else { if (global.BottomNav) global.BottomNav.mountAll(); }
+
+          if (global.Navbar && global.Navbar.setUser) {
+            global.Navbar.setUser({
+              fullName: session.name || (IS_ADMIN ? 'Administrator' : 'Teacher'),
+              roleLabel: session.loginId || (IS_ADMIN ? 'ADMIN' : 'TEACHER')
+            });
+          }
+
+          document.addEventListener('wembley:logout', function () {
+            var login = IS_ADMIN ? '../auth/admin-login.html' : '../auth/teacher-login.html';
+            if (global.Modal) {
+              global.Modal.confirm({
+                title: 'Log out?', message: 'You will be returned to the login screen.',
+                confirmText: 'Log out', danger: true,
+                onConfirm: function () { window.location.href = login; }
+              });
+            } else window.location.href = login;
+          });
+
+          global.StaffConnect.mount(document.getElementById('page-content'));
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

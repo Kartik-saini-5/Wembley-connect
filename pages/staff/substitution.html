@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Period Substitutions</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="teacher">
+  <div class="mobile-shell" id="teacher-shell" style="max-width:820px">
+    <div data-component="navbar" data-portal="teacher" data-title="Period Substitutions" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px">
+        <p id="boot-status" style="color:#64748B;font-size:14px">Loading Period Substitutions…</p>
+      </div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="teacher"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=16"></script>
+  <script src="../../js/components/modal.js?v=16"></script>
+  <script src="../../js/core/permissions.js?v=16"></script>
+  <script src="../../js/components/navbar.js?v=16"></script>
+  <script src="../../js/components/sidebar.js?v=16"></script>
+  <script src="../../js/components/bottom-nav.js?v=16"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+
+      var OPS_KEY = 'wc_admin_ops_v1';
+      var AUDIT_KEY = 'wc_admin_audit_v1';
+      var CHAT_KEY = 'wc_staff_chat_v1';
+      var UNREAD_KEY = 'wc_staff_unread_v1';
+      var TEACHERS = ['Mrs. Gupta', 'Mr. Singh', 'Ms. Khan', 'Dr. Gupta', 'Mr. Yadav'];
+      var REGULAR_TEACHERS = ['Mr. Verma', 'Mrs. Sharma', 'Dr. Gupta', 'Ms. Khan'];
+      var IS_ADMIN = false;
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function todayLabel() {
+        return new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      function todayInput() {
+        var d = new Date();
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+      }
+
+      /* ---------- Fallback Toast ---------- */
+      if (!global.Toast || typeof global.Toast.success !== 'function') {
+        var CID = 'wc-toast-container';
+        function ensureC() {
+          var c = document.getElementById(CID);
+          if (!c) {
+            c = document.createElement('div');
+            c.id = CID;
+            c.className = 'toast-container';
+            c.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;width:min(92vw,400px)';
+            document.body.appendChild(c);
+          }
+          return c;
+        }
+        function showT(msg, type) {
+          var c = ensureC();
+          var t = document.createElement('div');
+          t.className = 'toast toast-' + type;
+          t.style.cssText = 'background:#fff;border:1px solid #E2E8F0;border-left:4px solid ' +
+            (type === 'error' ? '#DC2626' : type === 'success' ? '#16A34A' : type === 'warning' ? '#D97706' : '#0284C7') +
+            ';border-radius:8px;padding:12px 16px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.12)';
+          t.textContent = String(msg == null ? '' : msg);
+          c.appendChild(t);
+          setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4000);
+        }
+        global.Toast = {
+          success: function (m) { showT(m, 'success'); },
+          error: function (m) { showT(m, 'error'); },
+          warning: function (m) { showT(m, 'warning'); },
+          info: function (m) { showT(m, 'info'); }
+        };
+      }
+
+      /* ---------- Fallback Modal ---------- */
+      if (!global.Modal || typeof global.Modal.open !== 'function') {
+        global.Modal = {
+          open: function (options) {
+            options = options || {};
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+            var modal = document.createElement('div');
+            modal.style.cssText = 'background:#fff;border-radius:16px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)';
+            modal.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+                '<h2 style="margin:0;font-size:18px">' + esc(options.title || '') + '</h2>' +
+                '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-close>✕</button>' +
+              '</div>' +
+              '<div class="modal-body">' + (options.bodyHTML || '') + '</div>' +
+              '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
+                (options.showCancel !== false ? '<button type="button" class="btn btn-outline" data-cancel>' + esc(options.cancelText || 'Cancel') + '</button>' : '') +
+                '<button type="button" class="btn ' + (options.danger ? 'btn-danger' : 'btn-primary') + '" data-confirm>' + esc(options.confirmText || 'Confirm') + '</button>' +
+              '</div>';
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+            var bodyEl = modal.querySelector('.modal-body');
+            function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+            modal.querySelector('[data-close]').addEventListener('click', close);
+            var cancelBtn = modal.querySelector('[data-cancel]');
+            if (cancelBtn) cancelBtn.addEventListener('click', function () {
+              if (typeof options.onCancel === 'function') options.onCancel();
+              close();
+            });
+            modal.querySelector('[data-confirm]').addEventListener('click', function () {
+              if (typeof options.onConfirm !== 'function') { close(); return; }
+              var res = options.onConfirm({ modalEl: modal, bodyEl: bodyEl, close: close });
+              if (res !== false) close();
+            });
+            var first = modal.querySelector('input, select, textarea');
+            if (first) first.focus();
+          },
+          confirm: function (options) {
+            options = options || {};
+            return global.Modal.open({
+              title: options.title || 'Are you sure?',
+              bodyHTML: '<p class="text-sm text-muted">' + esc(options.message || '') + '</p>',
+              confirmText: options.confirmText || 'Confirm',
+              cancelText: options.cancelText || 'Cancel',
+              danger: !!options.danger,
+              onConfirm: options.onConfirm,
+              onCancel: options.onCancel
+            });
+          }
+        };
+      }
+
+      function loadOps() {
+        var def = {
+          staffAttendance: { present: 40, absent: 2, leave: 1 },
+          substitutions: [
+            { id: 1, cls: 'Class 9-B', section: 'B', period: 'Period 4', subject: 'Mathematics', teacher: 'Mr. Verma', date: '16 Dec 2025', reason: 'Medical appointment', status: 'Pending', substitute: '—' }
+          ],
+          concerns: [], notices: []
+        };
+        var raw = null;
+        try { raw = JSON.parse(localStorage.getItem(OPS_KEY) || 'null'); } catch (e) {}
+        if (!raw || typeof raw !== 'object') return def;
+        if (!Array.isArray(raw.substitutions)) raw.substitutions = def.substitutions;
+        if (!Array.isArray(raw.concerns)) raw.concerns = def.concerns;
+        if (!Array.isArray(raw.notices)) raw.notices = def.notices;
+        if (!raw.staffAttendance) raw.staffAttendance = def.staffAttendance;
+        return raw;
+      }
+      function saveOps(d) { try { localStorage.setItem(OPS_KEY, JSON.stringify(d)); } catch (e) {} }
+
+      function logAudit(action, entity, details) {
+        try {
+          var list = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]');
+          list.unshift({
+            ts: new Date().toLocaleString('en-IN'),
+            actor: IS_ADMIN ? 'Admin' : 'Teacher',
+            action: action,
+            entity: entity,
+            details: details
+          });
+          localStorage.setItem(AUDIT_KEY, JSON.stringify(list.slice(0, 100)));
+        } catch (e) {}
+      }
+
+      /* Push substitution updates into Staff Connect General Chat */
+      function pushStaffChat(text, sender) {
+        try {
+          var list = [];
+          try { var raw = localStorage.getItem(CHAT_KEY); if (raw) list = JSON.parse(raw); } catch (e) {}
+          if (!Array.isArray(list)) list = [];
+          var time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          list.push({
+            id: Date.now(),
+            sender: sender || (IS_ADMIN ? 'Admin' : 'System'),
+            role: IS_ADMIN ? 'Admin' : 'System',
+            text: text,
+            time: time,
+            date: 'Today',
+            own: false,
+            attachment: ''
+          });
+          localStorage.setItem(CHAT_KEY, JSON.stringify(list.slice(-100)));
+          var unread = 0;
+          try { unread = Number(JSON.parse(localStorage.getItem(UNREAD_KEY) || '0')) || 0; } catch (e) {}
+          localStorage.setItem(UNREAD_KEY, JSON.stringify(unread + 1));
+        } catch (e) {}
+      }
+
+      global.StaffSubstitutions = {
+        mount: function (root) {
+          if (!root) return;
+          var ops = loadOps();
+
+          root.addEventListener('click', function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+            if (!btn) return;
+            var action = btn.getAttribute('data-action');
+            e.preventDefault();
+
+            if (action === 'submit') {
+              var teacherEl = root.querySelector('#subTeacher');
+              var teacher = teacherEl ? teacherEl.value.trim() : '';
+              var reasonEl = root.querySelector('#subReason');
+              var reason = reasonEl ? reasonEl.value.trim() : '';
+              if (!teacher || !reason) {
+                if (global.Toast) global.Toast.error('Teacher aur Reason dono required hain');
+                if (!teacher && teacherEl) teacherEl.focus();
+                else if (reasonEl) reasonEl.focus();
+                return;
+              }
+              var classVal = (root.querySelector('#subClass') || {}).value || 'Class 10-A';
+              var parts = classVal.split('-');
+              var clsName = parts[0] || 'Class 10';
+              var sec = parts[1] || 'A';
+              var subject = (root.querySelector('#subSubject') || {}).value || 'Mathematics';
+              var period = (root.querySelector('#subPeriod') || {}).value || 'Period 4';
+              var dateInput = root.querySelector('#subDate');
+              var dateStr = dateInput && dateInput.value
+                ? new Date(dateInput.value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                : todayLabel();
+
+              var rec = {
+                id: Date.now(),
+                cls: clsName + '-' + sec,
+                section: sec,
+                period: period,
+                subject: subject,
+                teacher: teacher,
+                date: dateStr,
+                reason: reason,
+                status: 'Pending',
+                substitute: '—'
+              };
+              ops.substitutions = Array.isArray(ops.substitutions) ? ops.substitutions : [];
+              ops.substitutions.unshift(rec);
+              saveOps(ops);
+              logAudit('substitution.requested', rec.cls + ' ' + rec.period, teacher + ' · ' + reason);
+              pushStaffChat('📌 Substitution requested: ' + rec.cls + ' ' + rec.period + ' — ' + teacher + ' (' + subject + ') · Reason: ' + reason, IS_ADMIN ? 'Admin' : 'Teacher');
+              if (global.Toast) global.Toast.success('Substitution request submitted');
+              render();
+              return;
+            }
+
+            var id = Number(btn.getAttribute('data-id'));
+            var rec = ops.substitutions.filter(function (x) { return x.id === id; })[0];
+            if (!rec) return;
+
+            if (action === 'assign') {
+              global.Modal.open({
+                title: 'Assign Substitute — ' + rec.cls + ' ' + rec.period,
+                bodyHTML:
+                  '<p class="text-sm text-muted mb-3">Regular Teacher: <strong>' + esc(rec.teacher) + '</strong> · Subject: <strong>' + esc(rec.subject) + '</strong></p>' +
+                  '<div class="form-group"><label class="form-label">Available Teachers</label>' +
+                    '<select class="form-select" id="subTeacherSelect">' +
+                      TEACHERS.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') +
+                    '</select></div>',
+                confirmText: 'Assign',
+                cancelText: 'Cancel',
+                onConfirm: function (ctx) {
+                  var sel = ctx.bodyEl.querySelector('#subTeacherSelect');
+                  var chosen = sel ? sel.value : TEACHERS[0];
+                  rec.substitute = chosen;
+                  rec.status = 'Assigned';
+                  saveOps(ops);
+                  logAudit('substitution.assigned', rec.cls + ' ' + rec.period, rec.teacher + ' → ' + chosen);
+                  pushStaffChat('✅ Substitution assigned: ' + rec.cls + ' ' + rec.period + ' — ' + rec.teacher + ' → ' + chosen, 'Admin');
+                  if (global.Toast) global.Toast.success(chosen + ' assigned as substitute');
+                  render();
+                  return true;
+                }
+              });
+              return;
+            }
+
+            if (action === 'complete') {
+              rec.status = 'Completed';
+              saveOps(ops);
+              logAudit('substitution.completed', rec.cls + ' ' + rec.period, (rec.substitute || '—') + ' completed substitution');
+              pushStaffChat('✔ Substitution completed: ' + rec.cls + ' ' + rec.period + ' — ' + (rec.substitute || '—'), IS_ADMIN ? 'Admin' : 'Teacher');
+              if (global.Toast) global.Toast.success('Substitution marked Completed');
+              render();
+              return;
+            }
+
+            if (action === 'cancel') {
+              global.Modal.confirm({
+                title: 'Cancel substitution request?',
+                message: rec.cls + ' ' + rec.period + ' request cancel ho jayegi.',
+                danger: true,
+                confirmText: 'Cancel Request',
+                cancelText: 'Keep',
+                onConfirm: function () {
+                  rec.status = 'Cancelled';
+                  saveOps(ops);
+                  logAudit('substitution.cancelled', rec.cls + ' ' + rec.period, 'Request cancelled');
+                  pushStaffChat('✖ Substitution cancelled: ' + rec.cls + ' ' + rec.period + ' — ' + rec.teacher, IS_ADMIN ? 'Admin' : 'Teacher');
+                  if (global.Toast) global.Toast.info('Request cancelled');
+                  render();
+                }
+              });
+              return;
+            }
+          });
+
+          function render() {
+            var subs = Array.isArray(ops.substitutions) ? ops.substitutions : [];
+            var pendingCount = subs.filter(function (s) { return s.status === 'Pending'; }).length;
+            var assignedCount = subs.filter(function (s) { return s.status === 'Assigned'; }).length;
+
+            root.innerHTML =
+              '<div class="page-header">' +
+                '<div><h1 class="page-title">Period Substitutions</h1>' +
+                  '<p class="page-subtitle">' + (IS_ADMIN ? 'Admin: review, assign & complete substitutions' : 'Request, review and track substitute assignments') + '</p></div>' +
+                '<span class="private-badge"><svg class="icon icon-sm"><use href="#icon-lock"></use></svg>' + (IS_ADMIN ? 'Admin Control' : 'Staff') + '</span>' +
+              '</div>' +
+
+              '<div class="private-banner"><svg class="icon icon-sm"><use href="#icon-shield"></use></svg>' +
+                'Pending: <strong>' + pendingCount + '</strong> · Assigned: <strong>' + assignedCount + '</strong> · Updates General Staff Group chat me bhi jate hain.' +
+              '</div>' +
+
+              '<div class="card mb-4">' +
+                '<div class="card-header"><div class="card-title">Request Substitution</div></div>' +
+                '<div class="form-row">' +
+                  '<div class="form-group"><label class="form-label">Regular Teacher</label>' +
+                    (IS_ADMIN
+                      ? '<select class="form-select" id="subTeacher">' + REGULAR_TEACHERS.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>'
+                      : '<input class="form-input" id="subTeacher" value="Mr. Verma" placeholder="e.g. Mr. Verma">') +
+                  '</div>' +
+                  '<div class="form-group"><label class="form-label">Class</label>' +
+                    '<select class="form-select" id="subClass">' +
+                      '<option>Class 10-A</option><option>Class 9-B</option><option>Class 8-A</option><option>Class 12 (Science)-A</option>' +
+                    '</select></div>' +
+                '</div>' +
+                '<div class="form-row-3">' +
+                  '<div class="form-group"><label class="form-label">Subject</label>' +
+                    '<select class="form-select" id="subSubject"><option>Mathematics</option><option>English</option><option>Science</option><option>Hindi</option></select></div>' +
+                  '<div class="form-group"><label class="form-label">Period</label>' +
+                    '<select class="form-select" id="subPeriod"><option>Period 1</option><option>Period 2</option><option>Period 3</option><option selected>Period 4</option><option>Period 5</option><option>Period 6</option></select></div>' +
+                  '<div class="form-group"><label class="form-label">Date</label>' +
+                    '<input class="form-input" id="subDate" type="date" value="' + todayInput() + '"></div>' +
+                '</div>' +
+                '<div class="form-group"><label class="form-label">Reason <span class="required">*</span></label>' +
+                  '<input class="form-input" id="subReason" placeholder="e.g. Medical appointment"></div>' +
+                '<button type="button" class="btn btn-primary btn-block" data-action="submit" id="submitSubBtn">Submit Request</button>' +
+              '</div>' +
+
+              '<div class="section-title">Requests (' + subs.length + ')</div>' +
+              (subs.length ? subs.map(function (s) {
+                var statusBadge = s.status === 'Assigned' ? 'badge-success' :
+                  s.status === 'Completed' ? 'badge-info' :
+                  s.status === 'Cancelled' ? 'badge-neutral' : 'badge-warning';
+                var actions = '';
+                if (IS_ADMIN) {
+                  if (s.status === 'Pending') actions += '<button type="button" class="btn btn-primary btn-sm" data-action="assign" data-id="' + s.id + '">Assign Substitute</button>';
+                  if (s.status === 'Assigned') actions += '<button type="button" class="btn btn-secondary btn-sm" data-action="complete" data-id="' + s.id + '">Mark Completed</button>';
+                }
+                if (s.status === 'Pending' || s.status === 'Assigned') {
+                  actions += '<button type="button" class="btn btn-outline btn-sm" data-action="cancel" data-id="' + s.id + '">Cancel</button>';
+                }
+                return '<article class="card sub-card">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<span class="badge badge-primary">' + esc(s.cls) + ' · ' + esc(s.period) + '</span>' +
+                    '<span class="badge ' + statusBadge + '">' + esc(s.status) + '</span>' +
+                  '</div>' +
+                  '<div class="sub-grid">' +
+                    '<div><div class="sub-label">Regular Teacher</div><div class="sub-value">' + esc(s.teacher) + '</div></div>' +
+                    '<div><div class="sub-label">Subject</div><div class="sub-value">' + esc(s.subject) + '</div></div>' +
+                    '<div><div class="sub-label">Date</div><div class="sub-value">' + esc(s.date) + '</div></div>' +
+                    '<div><div class="sub-label">Reason</div><div class="sub-value">' + esc(s.reason) + '</div></div>' +
+                    '<div><div class="sub-label">Substitute</div><div class="sub-value">' + esc(s.substitute || '—') + '</div></div>' +
+                  '</div>' +
+                  (actions ? '<div class="flex gap-2 mt-3 flex-wrap">' + actions + '</div>' : '') +
+                '</article>';
+              }).join('') : '<div class="empty-state"><div class="empty-state-text">No substitution requests.</div></div>');
+
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+
+          render();
+        }
+      };
+
+      window.addEventListener('load', function () {
+        try {
+          var session = null;
+          if (global.WCRoleGuard && typeof global.WCRoleGuard.getSession === 'function') {
+            session = global.WCRoleGuard.getSession();
+          } else if (global.Navbar && typeof global.Navbar.getSession === 'function') {
+            session = global.Navbar.getSession();
+          } else {
+            try { var raw = localStorage.getItem('wembley:session'); if (raw) session = JSON.parse(raw); } catch (e) {}
+          }
+
+          if (!session || (session.role !== 'teacher' && session.role !== 'admin')) {
+            window.location.replace('../auth/teacher-login.html');
+            return;
+          }
+
+          IS_ADMIN = session.role === 'admin';
+
+          if (IS_ADMIN) {
+            document.body.setAttribute('data-portal', 'admin');
+            document.body.classList.add('has-sidebar');
+            document.body.innerHTML =
+              '<div class="app-shell">' +
+                '<div data-component="sidebar" data-portal="admin"></div>' +
+                '<div class="app-main">' +
+                  '<div data-component="navbar" data-portal="admin" data-title="Period Substitutions" data-show-menu="true"></div>' +
+                  '<main class="admin-content" id="page-content"></main>' +
+                '</div>' +
+              '</div>';
+          }
+
+          if (global.Navbar) {
+            if (global.Navbar.initTheme) global.Navbar.initTheme();
+            if (global.Navbar.mountAll) global.Navbar.mountAll();
+          }
+          if (IS_ADMIN) {
+            if (global.Sidebar && global.Sidebar.mountAll) global.Sidebar.mountAll();
+          } else {
+            if (global.BottomNav && global.BottomNav.mountAll) global.BottomNav.mountAll();
+          }
+
+          if (global.Navbar && global.Navbar.setUser) {
+            global.Navbar.setUser({
+              fullName: session.name || (IS_ADMIN ? 'Administrator' : 'Teacher'),
+              roleLabel: session.loginId || (IS_ADMIN ? 'ADMIN' : 'TEACHER')
+            });
+          }
+
+          document.addEventListener('wembley:logout', function () {
+            var login = IS_ADMIN ? '../auth/admin-login.html' : '../auth/teacher-login.html';
+            if (global.Modal) {
+              global.Modal.confirm({
+                title: 'Log out?', message: 'You will be returned to the login screen.',
+                confirmText: 'Log out', danger: true,
+                onConfirm: function () { window.location.href = login; }
+              });
+            } else window.location.href = login;
+          });
+
+          global.StaffSubstitutions.mount(document.getElementById('page-content'));
+        } catch (err) {
+          var el = document.getElementById('boot-status');
+          if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>

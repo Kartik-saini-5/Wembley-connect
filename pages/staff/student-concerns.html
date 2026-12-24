@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Student Concerns</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="teacher">
+  <div class="mobile-shell" id="teacher-shell" style="max-width:820px">
+    <div data-component="navbar" data-portal="teacher" data-title="Student Concerns" data-show-menu="false"></div>
+    <main class="page-container" id="page-content">
+      <div style="padding:20px"><p id="boot-status" style="color:#64748B;font-size:14px">Loading Student Concerns…</p></div>
+    </main>
+    <nav data-component="bottom-nav" data-portal="teacher"></nav>
+  </div>
+
+  <script src="../../js/components/toast.js?v=11"></script>
+  <script src="../../js/components/modal.js?v=11"></script>
+  <script src="../../js/core/permissions.js?v=11"></script>
+  <script src="../../js/components/navbar.js?v=11"></script>
+  <script src="../../js/components/sidebar.js?v=11"></script>
+  <script src="../../js/components/bottom-nav.js?v=11"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+      var IS_ADMIN = false;
+      var ROOT = '../../';
+      var OPS_KEY = 'wc_admin_ops_v1';
+      var ADMINS = ['Principal Office', 'Vice Principal', 'Exam Coordinator'];
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+      function loadOps() {
+        try {
+          var raw = localStorage.getItem(OPS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          staffAttendance: { present: 40, absent: 2, leave: 1 }, substitutions: [],
+          concerns: [
+            { id: 1, category: 'Behaviour', cls: 'Class 9-B', student: 'Roll 11', date: '16 Dec 2025', priority: 'High', status: 'Open', description: 'Classroom disruption during Period 3.', assigned: 'Not assigned', resolution: '' }
+          ],
+          notices: []
+        };
+      }
+      function saveOps(d) { try { localStorage.setItem(OPS_KEY, JSON.stringify(d)); } catch (e) {} }
+      function logAudit(action, entity, details) {
+        try {
+          var list = JSON.parse(localStorage.getItem('wc_admin_audit_v1') || '[]');
+          list.unshift({ ts: new Date().toLocaleString('en-IN'), actor: IS_ADMIN ? 'Admin' : 'Teacher', action: action, entity: entity, details: details });
+          localStorage.setItem('wc_admin_audit_v1', JSON.stringify(list.slice(0, 100)));
+        } catch (e) {}
+      }
+
+      global.StaffConcerns = {
+        mount: function (root) {
+          if (!root) return;
+          var ops = loadOps();
+          if (!Array.isArray(ops.concerns)) ops.concerns = [];
+
+          function render() {
+            root.innerHTML =
+              '<div class="page-header"><div><h1 class="page-title">Student Concerns</h1>' +
+                '<p class="page-subtitle">' + (IS_ADMIN ? 'Admin: review, assign & resolve concerns' : 'Restricted reporting for classroom issues') + '</p></div>' +
+                '<span class="private-badge"><svg class="icon icon-sm"><use href="#icon-shield"></use></svg>' + (IS_ADMIN ? 'Admin Control' : 'Restricted') + '</span></div>' +
+
+              '<div class="card mb-4">' +
+                '<div class="card-header"><div class="card-title">Report a Student Concern</div></div>' +
+                '<div class="form-row-3">' +
+                  '<div class="form-group"><label class="form-label">Class</label><select class="form-select" id="conClass"><option>Class 10-A</option><option>Class 9-B</option><option>Class 8-A</option></select></div>' +
+                  '<div class="form-group"><label class="form-label">Student Roll / Initials</label><input class="form-input" id="conRoll" placeholder="e.g. Roll 24"></div>' +
+                  '<div class="form-group"><label class="form-label">Date</label><input class="form-input" id="conDate" type="date"></div>' +
+                '</div>' +
+                '<div class="form-row">' +
+                  '<div class="form-group"><label class="form-label">Category</label><select class="form-select" id="conCategory"><option>Academic</option><option>Behaviour</option><option>Attendance</option><option>Health</option></select></div>' +
+                  '<div class="form-group"><label class="form-label">Priority</label><select class="form-select" id="conPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>' +
+                '</div>' +
+                '<div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="conDesc" placeholder="Describe the concern factually..."></textarea></div>' +
+                '<button type="button" class="btn btn-primary btn-block" id="submitConcernBtn">Submit Concern</button>' +
+                '<p class="text-xs text-muted mt-2">Sensitive concerns are never posted in the general staff group.</p>' +
+              '</div>' +
+
+              '<div class="section-title">Recent Concerns</div>' +
+              (ops.concerns.length ? ops.concerns.map(function (c) {
+                return '<article class="card concern-card priority-' + String(c.priority || 'Medium').toLowerCase() + '">' +
+                  '<div class="flex items-center justify-between gap-2"><span class="badge badge-primary">' + esc(c.category) + '</span>' +
+                  '<span class="badge ' + (c.priority === 'High' ? 'badge-danger' : c.priority === 'Medium' ? 'badge-warning' : 'badge-info') + '">' + esc(c.priority) + ' Priority</span></div>' +
+                  '<div class="text-sm font-semibold mt-2">' + esc(c.cls) + ' · ' + esc(c.student) + '</div>' +
+                  '<p class="text-sm text-muted mt-1">' + esc(c.description) + '</p>' +
+                  '<div class="entry-meta"><span>Status: ' + esc(c.status) + '</span><span>Assigned: ' + esc(c.assigned || 'Not assigned') + '</span><span>' + esc(c.date) + '</span></div>' +
+                  (IS_ADMIN && c.status !== 'Resolved' ? '<div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="btn btn-primary btn-sm" data-update-concern="' + c.id + '">Assign / Update Status</button></div>' : '') +
+                '</article>';
+              }).join('') : '<div class="empty-state"><div class="empty-state-text">No concerns logged.</div></div>');
+
+            root.querySelector('#submitConcernBtn').addEventListener('click', function () {
+              var roll = root.querySelector('#conRoll').value.trim();
+              var desc = root.querySelector('#conDesc').value.trim();
+              if (!roll || !desc) { if (global.Toast) Toast.error('Roll aur Description required'); return; }
+              var rec = {
+                id: Date.now(), category: root.querySelector('#conCategory').value,
+                cls: root.querySelector('#conClass').value, student: roll,
+                date: root.querySelector('#conDate').value ? new Date(root.querySelector('#conDate').value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                priority: root.querySelector('#conPriority').value, status: 'Open',
+                description: desc, assigned: 'Not assigned', resolution: ''
+              };
+              ops.concerns.unshift(rec);
+              saveOps(ops);
+              logAudit('incident.created', rec.cls + ' ' + rec.student, rec.category + ' · ' + rec.priority);
+              if (global.Toast) Toast.success('Concern submitted securely');
+              render();
+            });
+
+            if (IS_ADMIN) {
+              var updBtns = root.querySelectorAll('[data-update-concern]');
+              for (var i = 0; i < updBtns.length; i++) {
+                (function (btn) {
+                  btn.addEventListener('click', function () {
+                    var id = Number(btn.getAttribute('data-update-concern'));
+                    var c = ops.concerns.filter(function (x) { return x.id === id; })[0];
+                    if (!c) return;
+                    Modal.open({
+                      title: 'Update Concern — ' + c.cls + ' ' + c.student,
+                      bodyHTML:
+                        '<div class="form-group"><label class="form-label">Assign Administrator</label><select class="form-select" id="conAdmin">' +
+                          ADMINS.map(function (a) { return '<option ' + (c.assigned === a ? 'selected' : '') + '>' + esc(a) + '</option>'; }).join('') +
+                        '</select></div>' +
+                        '<div class="form-group"><label class="form-label">Status</label><select class="form-select" id="conStatus">' +
+                          ['Open', 'In Progress', 'Resolved'].map(function (st) { return '<option ' + (c.status === st ? 'selected' : '') + '>' + st + '</option>'; }).join('') +
+                        '</select></div>' +
+                        '<div class="form-group"><label class="form-label">Resolution Notes</label><textarea class="form-textarea" id="conNote">' + esc(c.resolution || '') + '</textarea></div>',
+                      confirmText: 'Save Update',
+                      onConfirm: function (ctx) {
+                        var b = ctx.bodyEl;
+                        c.assigned = b.querySelector('#conAdmin').value;
+                        c.status = b.querySelector('#conStatus').value;
+                        c.resolution = b.querySelector('#conNote').value.trim();
+                        saveOps(ops);
+                        logAudit('incident.updated', c.cls + ' ' + c.student, 'Status: ' + c.status + ' · ' + c.assigned);
+                        if (global.Toast) Toast.success('Concern updated');
+                        render(); return true;
+                      }
+                    });
+                  });
+                })(updBtns[i]);
+              }
+            }
+
+            if (global.Navbar && global.Navbar.fixIcons) global.Navbar.fixIcons();
+          }
+          render();
+        }
+      };
+
+      window.addEventListener('load', function () {
+        try {
+          var session = (global.WCRoleGuard && WCRoleGuard.getSession) ? WCRoleGuard.getSession() : (global.Navbar && Navbar.getSession ? Navbar.getSession() : null);
+          if (!session || (session.role !== 'teacher' && session.role !== 'admin')) {
+            if (global.WCRoleGuard) WCRoleGuard.requireRole(['teacher', 'admin'], 'teacher');
+            else window.location.replace('../auth/teacher-login.html');
+            return;
+          }
+          IS_ADMIN = session.role === 'admin';
+          if (IS_ADMIN) {
+            document.body.setAttribute('data-portal', 'admin');
+            document.body.classList.add('has-sidebar');
+            document.body.innerHTML =
+              '<div class="app-shell">' +
+                '<div data-component="sidebar" data-portal="admin"></div>' +
+                '<div class="app-main">' +
+                  '<div data-component="navbar" data-portal="admin" data-title="Student Concerns" data-show-menu="true"></div>' +
+                  '<main class="admin-content" id="page-content"></main>' +
+                '</div>' +
+              '</div>';
+          }
+          if (global.Navbar) { Navbar.initTheme(); Navbar.mountAll(); }
+          if (IS_ADMIN) { if (global.Sidebar) Sidebar.mountAll(); }
+          else { if (global.BottomNav) BottomNav.mountAll(); }
+          if (global.Navbar && Navbar.setUser) {
+            Navbar.setUser({ fullName: session.name || (IS_ADMIN ? 'Administrator' : 'Teacher'), roleLabel: session.loginId || '' });
+          }
+          document.addEventListener('wembley:logout', function () {
+            var login = IS_ADMIN ? '../auth/admin-login.html' : '../auth/teacher-login.html';
+            if (global.Modal) Modal.confirm({ title: 'Log out?', message: 'Login screen par wapas jayenge.', confirmText: 'Log out', danger: true, onConfirm: function () { window.location.href = login; } });
+            else window.location.href = login;
+          });
+          global.StaffConcerns.mount(document.getElementById('page-content'));
+        } catch (err) {
+          var el = document.getElementById('boot-status'); if (el) el.textContent = 'Boot Error: ' + (err && err.message ? err.message : err);
+        }
+      });
+    })(window);
+  </script>
+</body>
+</html>
