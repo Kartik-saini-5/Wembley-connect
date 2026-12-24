@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Wembley Academy, Khatauli</title>
+  <meta name="description" content="Wembley Academy, Khatauli (Muzaffarnagar) — Nursery to Class 12. One digital campus for students, teachers and administration: Diary, Homework, Attendance, Results, Fees & Staff Connect.">
+  <meta name="theme-color" content="#0F203C">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/logo/favicon.png">
+  <link rel="apple-touch-icon" href="assets/logo/app-icon-192.png">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/portals.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    body.wm-landing { background: var(--color-bg); }
+    .wm-container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-stopped { overflow: hidden; }
+
+    /* ============ GLOBAL FIXED UI ============ */
+    .wm-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--color-accent), var(--color-primary), #7C3AED); transform: scaleX(0); transform-origin: 0 50%; z-index: 300; pointer-events: none; }
+    .wm-cursor { display: none; position: fixed; top: 0; left: 0; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--color-accent); pointer-events: none; z-index: 400; transform: translate(-50%, -50%); transition: width 180ms ease, height 180ms ease, background 180ms ease, border-color 180ms ease, opacity 180ms ease; mix-blend-mode: difference; }
+    html.wm-cursor-ready .wm-cursor { display: block; }
+    .wm-cursor.is-hover { width: 54px; height: 54px; background: rgba(255,255,255,.25); border-color: #fff; }
+    .wm-cursor.is-hidden { opacity: 0; }
+    .wm-cursor-label { position: fixed; top: 0; left: 0; background: var(--color-primary); color: #fff; font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; pointer-events: none; z-index: 401; transform: translate(-50%, -50%); opacity: 0; transition: opacity 180ms ease; white-space: nowrap; }
+    .wm-cursor-label.show { opacity: 1; }
+    .wm-cursor-trail { position: fixed; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); pointer-events: none; z-index: 399; opacity: 0; }
+    .wm-cursor-img { position: fixed; top: 0; left: 0; width: 150px; height: 100px; border-radius: 12px; overflow: hidden; pointer-events: none; z-index: 402; opacity: 0; transform: translate(-50%, -50%) scale(0.9); transition: opacity 200ms ease, transform 200ms ease; box-shadow: 0 14px 32px rgba(0,0,0,.35); }
+    .wm-cursor-img.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .wm-cursor-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ============ PRELOADER ============ */
+    .wm-preloader { position: fixed; inset: 0; z-index: 500; background: linear-gradient(135deg, #09172C 0%, #12284A 55%, #1B1F4B 100%); display: none; align-items: center; justify-content: center; color: #fff; }
+    html.wm-loading .wm-preloader { display: flex; }
+    .wm-pre-inner { text-align: center; }
+    .wm-pre-mark { width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 18px; background: linear-gradient(135deg, #F6E27A, #F59E0B); color: #0F203C; font-weight: 900; font-size: 30px; display: grid; place-items: center; box-shadow: 0 18px 42px rgba(245,158,11,.4); }
+    .wm-pre-name { font-size: 22px; font-weight: 900; letter-spacing: .02em; margin-bottom: 4px; overflow: hidden; }
+    .wm-pre-name span { display: inline-block; }
+    .wm-pre-sub { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 18px; font-weight: 700; }
+    .wm-pre-bar { width: 200px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; margin: 0 auto; }
+    .wm-pre-bar span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #F6E27A, #F59E0B); transform: scaleX(0); transform-origin: 0 50%; }
+    .wm-pre-pct { font-size: 12px; font-weight: 800; color: #F6E27A; margin-top: 10px; letter-spacing: .1em; }
+
+    /* ============ TOPBAR / HEADER ============ */
+    .wm-topbar { background: var(--color-primary); color: #fff; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 8px 12px; }
+    .wm-topbar span { color: var(--color-accent); }
+    .wm-header { position: sticky; top: 0; z-index: 60; background: var(--color-surface); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+    .wm-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
+    .wm-brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; color: var(--color-text); }
+    .wm-brand-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--color-border); flex-shrink: 0; }
+    .wm-brand-fallback { width: 42px; height: 42px; border-radius: 50%; background: var(--color-primary); color: var(--color-accent); display: none; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+    .wm-brand-name { font-size: 15px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .wm-brand-sub { font-size: 10.5px; color: var(--color-text-muted); font-weight: 500; }
+    .wm-nav { display: none; align-items: center; gap: 2px; }
+    .wm-nav a { position: relative; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--color-text-muted); text-decoration: none; transition: color 140ms ease; }
+    .wm-nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+    .wm-nav a:hover { color: var(--color-text); }
+    .wm-nav a:hover::after, .wm-nav a.active::after { transform: scaleX(1); }
+    .wm-nav a.active { color: var(--color-text); }
+    .wm-header-actions { display: flex; align-items: center; gap: 8px; }
+    .wm-btn-light { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.45); color: #fff; backdrop-filter: blur(6px); }
+    .wm-btn-light:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+
+    /* ============ HERO ============ */
+    .wm-hero { position: relative; overflow: hidden; color: #fff; padding: 34px 0 42px; background: radial-gradient(circle at 88% 15%, rgba(124, 58, 237, .38), transparent 45%), radial-gradient(circle at 10% 90%, rgba(245, 158, 11, .26), transparent 42%), linear-gradient(135deg, #09172C 0%, #12284A 55%, #1B1F4B 100%); }
+    html[data-theme="maroon"] .wm-hero { background: radial-gradient(circle at 88% 15%, rgba(212, 175, 55, .30), transparent 45%), radial-gradient(circle at 10% 90%, rgba(134, 27, 41, .55), transparent 48%), linear-gradient(135deg, #2E070D 0%, #4A0E17 55%, #6B131F 100%); }
+    html[data-theme="black-gold"] .wm-hero { background: radial-gradient(circle at 88% 15%, rgba(212, 175, 55, .28), transparent 45%), radial-gradient(circle at 10% 90%, rgba(170, 124, 17, .22), transparent 42%), linear-gradient(135deg, #0B0B0E 0%, #15120C 55%, #1F1809 100%); }
+    .wm-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.05) 50%, transparent 75%); }
+    .wm-hero .wm-container { position: relative; z-index: 2; }
+    .wm-hero .wm-orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; z-index: 0; will-change: transform; }
+    .wm-orb-1 { width: 340px; height: 340px; top: -90px; right: -60px; background: radial-gradient(circle, rgba(124,58,237,.65), transparent 65%); }
+    .wm-orb-2 { width: 300px; height: 300px; bottom: -100px; left: -70px; background: radial-gradient(circle, rgba(245,158,11,.55), transparent 65%); }
+    html[data-theme="maroon"] .wm-orb-1 { background: radial-gradient(circle, rgba(212,175,55,.5), transparent 65%); }
+    html[data-theme="maroon"] .wm-orb-2 { background: radial-gradient(circle, rgba(134,27,41,.65), transparent 65%); }
+    html[data-theme="black-gold"] .wm-orb-1 { background: radial-gradient(circle, rgba(212,175,55,.45), transparent 65%); }
+    html[data-theme="black-gold"] .wm-orb-2 { background: radial-gradient(circle, rgba(170,124,17,.4), transparent 65%); }
+
+    .wm-hero-particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .wm-hero-particles span { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.65); box-shadow: 0 0 8px rgba(255,255,255,.6); opacity: 0; }
+
+    .wm-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr; gap: 22px; align-items: center; }
+    .wm-hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #FDE68A; margin-bottom: 12px; }
+    html[data-theme="black-gold"] .wm-hero-eyebrow { color: #F6E27A; }
+    .wm-hero h1 { font-size: 1.65rem; font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .wm-hero h1 em { font-style: normal; color: #FBBF24; }
+    html[data-theme="maroon"] .wm-hero h1 em, html[data-theme="black-gold"] .wm-hero h1 em { color: #F6E27A; }
+    .wm-hero p { font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,.82); max-width: 540px; margin-bottom: 18px; }
+    .wm-hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .wm-hero-points { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: rgba(255,255,255,.85); font-weight: 600; }
+    .wm-hero-points span { display: inline-flex; align-items: center; gap: 5px; }
+    .wm-hero-points .icon { width: 15px; height: 15px; color: #FBBF24; }
+    html[data-theme="maroon"] .wm-hero-points .icon, html[data-theme="black-gold"] .wm-hero-points .icon { color: #F6E27A; }
+
+    /* Hero emblem 3D */
+    .wm-hero-side { position: relative; }
+    .wm-hero-emblem { position: absolute; top: -28px; right: 8px; width: 82px; height: 82px; border-radius: 50%; background: linear-gradient(135deg, #F6E27A, #F59E0B); color: #0F203C; font-weight: 900; font-size: 24px; display: grid; place-items: center; box-shadow: 0 14px 36px rgba(245,158,11,.5); z-index: 5; transform-style: preserve-3d; will-change: transform; }
+    .wm-hero-emblem::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(246,226,122,.5); }
+    .wm-photo-card { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.22); box-shadow: 0 22px 50px rgba(0,0,0,.4); background: linear-gradient(135deg, #1F3B66, #0F203C); aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; will-change: transform; }
+    .wm-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wm-photo-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; color: #F6E27A; text-align: center; padding: 16px; }
+    .wm-photo-fallback .big { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .wm-photo-fallback .small { font-size: 12px; color: rgba(255,255,255,.75); }
+    .wm-photo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .wm-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff; }
+    .wm-chip .icon { width: 13px; height: 13px; color: #FBBF24; }
+    html[data-theme="maroon"] .wm-chip .icon, html[data-theme="black-gold"] .wm-chip .icon { color: #F6E27A; }
+
+    .wm-stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px; }
+    .wm-stat { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(8px); will-change: transform; }
+    .wm-stat-val { font-size: 1.35rem; font-weight: 800; color: #fff; line-height: 1.1; }
+    .wm-stat-label { font-size: 11px; color: rgba(255,255,255,.75); margin-top: 3px; font-weight: 500; }
+
+    /* ============ MARQUEE ============ */
+    .wm-marquee { overflow: hidden; background: var(--color-primary); color: #fff; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); padding: 11px 0; }
+    .wm-marquee-track { display: flex; align-items: center; gap: 26px; width: max-content; white-space: nowrap; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.85); will-change: transform; }
+    .wm-marquee-track span { display: inline-flex; align-items: center; gap: 8px; }
+    .wm-marquee-track i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); display: inline-block; }
+    html[data-theme="black-gold"] .wm-marquee-track i { background: #F6E27A; }
+
+    /* ============ SHARED SECTIONS ============ */
+    .wm-section { padding: 42px 0; }
+    .wm-section-alt { background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+    .wm-kicker { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-hover); margin-bottom: 6px; position: relative; display: inline-block; }
+    .wm-kicker::after { content: ""; display: block; height: 2px; margin-top: 4px; width: 26px; border-radius: 2px; background: linear-gradient(90deg, var(--color-accent), transparent); transform-origin: 0 50%; animation: wmKicker 2.4s ease-in-out infinite; }
+    @keyframes wmKicker { 0%,100% { transform: scaleX(.6); opacity: .7; } 50% { transform: scaleX(1); opacity: 1; } }
+    .wm-section h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.015em; color: var(--color-text); margin-bottom: 8px; line-height: 1.25; }
+    .wm-section-sub { font-size: 13.5px; color: var(--color-text-muted); max-width: 560px; line-height: 1.55; margin-bottom: 20px; }
+    .wm-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+    .wm-word > span { display: inline-block; will-change: transform; }
+    .wm-line { display: block; overflow: hidden; }
+    .wm-line > span { display: inline-block; will-change: transform; }
+    .wm-char { display: inline-block; will-change: transform; }
+
+    /* ============ ABOUT ============ */
+    .wm-about-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .wm-about-text p { font-size: 13.5px; color: var(--color-text-muted); line-height: 1.65; margin-bottom: 10px; }
+    .wm-about-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wm-hl { display: flex; align-items: flex-start; gap: 9px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow-sm); }
+    .wm-hl .icon { width: 20px; height: 20px; color: var(--color-accent-hover); flex-shrink: 0; margin-top: 1px; }
+    .wm-hl-title { font-size: 12.5px; font-weight: 700; color: var(--color-text); line-height: 1.25; }
+    .wm-hl-sub { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; line-height: 1.35; }
+
+    /* Decorative SVG divider (path draw) */
+    .wm-divider-svg { width: 100%; max-width: 320px; height: 26px; margin: 6px auto 0; display: block; }
+    .wm-divider-svg path { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
+
+    /* ============ VALUES ============ */
+    .wm-values-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .wm-value { perspective: 900px; }
+    .wm-value-inner { position: relative; width: 100%; padding: 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; box-shadow: var(--shadow-sm); transform-style: preserve-3d; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease; min-height: 130px; }
+    .wm-value-inner:hover { box-shadow: var(--shadow-md); }
+    .wm-value-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-accent-hover); display: grid; place-items: center; margin-bottom: 10px; }
+    .wm-value-title { font-size: 13.5px; font-weight: 800; color: var(--color-text); margin-bottom: 4px; }
+    .wm-value-text { font-size: 12px; color: var(--color-text-muted); line-height: 1.45; }
+
+    /* ============ JOURNEY (Timeline) ============ */
+    .wm-journey { position: relative; padding-left: 26px; }
+    .wm-journey::before { content: ""; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; background: var(--color-border-strong); border-radius: 2px; }
+    .wm-journey-progress { position: absolute; left: 10px; top: 6px; width: 2px; background: linear-gradient(180deg, var(--color-accent), var(--color-primary)); border-radius: 2px; height: 0; will-change: height; }
+    .wm-journey-node { position: relative; padding-bottom: 22px; }
+    .wm-journey-node:last-child { padding-bottom: 0; }
+    .wm-journey-node::before { content: ""; position: absolute; left: -22px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-surface); border: 3px solid var(--color-accent); box-shadow: 0 0 0 4px var(--color-accent-soft); }
+    .wm-journey-step { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-hover); margin-bottom: 3px; }
+    .wm-journey-title { font-size: 14px; font-weight: 800; color: var(--color-text); margin-bottom: 3px; }
+    .wm-journey-desc { font-size: 12.5px; color: var(--color-text-muted); line-height: 1.45; }
+
+    /* ============ FACILITIES ============ */
+    .wm-fac-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .wm-fac { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; transition: box-shadow 160ms ease, border-color 160ms ease, background 160ms ease; will-change: transform; overflow: hidden; position: relative; }
+    .wm-section-alt .wm-fac { background: var(--color-surface-2); }
+    .wm-fac::after { content: ""; position: absolute; inset: -50%; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(245,158,11,.14), transparent 45%); opacity: 0; transition: opacity 220ms ease; pointer-events: none; }
+    .wm-fac:hover::after { opacity: 1; }
+    .wm-fac:hover { box-shadow: var(--shadow-md); border-color: var(--color-accent); }
+    .wm-fac-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-accent-hover); display: grid; place-items: center; margin-bottom: 10px; }
+    .wm-fac-title { font-size: 13.5px; font-weight: 700; color: var(--color-text); margin-bottom: 4px; }
+    .wm-fac-text { font-size: 12px; color: var(--color-text-muted); line-height: 1.45; }
+
+    /* ============ GALLERY ============ */
+    .wm-gallery-section { overflow: hidden; position: relative; }
+    .wm-gallery-track { display: flex; gap: 16px; width: max-content; padding: 6px 16px 46px; }
+    .wm-gallery-item { width: 260px; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; position: relative; flex-shrink: 0; box-shadow: 0 14px 34px rgba(15,32,60,.18); border: 1px solid var(--color-border); }
+    .wm-gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .wm-gallery-item:hover img { transform: scale(1.1); }
+    .wm-gallery-item::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(7,15,30,.85) 100%); pointer-events: none; }
+    .wm-gallery-label { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; color: #fff; }
+    .wm-gallery-label strong { display: block; font-size: 14px; font-weight: 800; }
+    .wm-gallery-label span { font-size: 11px; color: rgba(255,255,255,.78); font-weight: 600; }
+    .wm-gallery-progress { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; z-index: 5; }
+    .wm-gallery-progress-track { width: 140px; height: 4px; border-radius: 999px; background: var(--color-border-strong); overflow: hidden; }
+    .wm-gallery-progress-track span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); transform: scaleX(0); transform-origin: 0 50%; }
+
+    /* ============ PORTALS ============ */
+    .wm-portals-section { overflow: hidden; position: relative; }
+    .wm-portals-viewport { overflow: visible; }
+    .wm-portals-track { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .wm-portal { position: relative; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column; gap: 10px; transition: box-shadow 180ms ease, border-color 180ms ease; will-change: transform; }
+    .wm-portal:hover { box-shadow: var(--shadow-md); }
+    .wm-portal::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .wm-portal-student::before { background: linear-gradient(90deg, #0F203C, #F59E0B); }
+    .wm-portal-teacher::before { background: linear-gradient(90deg, #065F46, #10B981); }
+    .wm-portal-admin::before { background: linear-gradient(90deg, #0F203C, #7C3AED); }
+    .wm-portal-head { display: flex; align-items: center; gap: 12px; }
+    .wm-portal-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; }
+    .wm-portal-student .wm-portal-icon { background: #E8EEF7; color: #0F203C; }
+    .wm-portal-teacher .wm-portal-icon { background: #D1FAE5; color: #065F46; }
+    .wm-portal-admin .wm-portal-icon { background: #EDE9FE; color: #5B21B6; }
+    .wm-portal-title { font-size: 15px; font-weight: 800; color: var(--color-text); }
+    .wm-portal-tag { font-size: 11px; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .wm-portal-desc { font-size: 12.5px; color: var(--color-text-muted); line-height: 1.5; flex: 1; }
+    .wm-portal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .wm-portal-list li { font-size: 12px; color: var(--color-text-muted); display: flex; align-items: center; gap: 6px; }
+    .wm-portal-list .icon { width: 13px; height: 13px; color: var(--color-success); flex-shrink: 0; }
+    .wm-portal-btn { margin-top: 4px; }
+    .wm-portals-progress { display: none; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); align-items: center; gap: 10px; z-index: 5; }
+    .wm-portals-progress-track { width: 140px; height: 4px; border-radius: 999px; background: var(--color-border-strong); overflow: hidden; }
+    .wm-portals-progress-track span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); transform: scaleX(0); transform-origin: 0 50%; }
+    .wm-portals-counter { font-size: 11px; font-weight: 800; color: var(--color-text-muted); letter-spacing: .04em; }
+
+    /* ============ APP SHOWCASE ============ */
+    .wm-app-grid { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: center; }
+    .wm-phone-wrap { display: flex; justify-content: center; perspective: 1200px; }
+    .wm-phone { width: 240px; aspect-ratio: 9 / 19; border-radius: 34px; padding: 8px; background: linear-gradient(160deg, #2A2F3A, #0F1218); box-shadow: 0 26px 60px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06); transform-style: preserve-3d; will-change: transform; }
+    .wm-phone-screen { position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden; background: #0F203C; }
+    .wm-screen { position: absolute; inset: 0; padding: 18px 14px; color: #fff; display: flex; flex-direction: column; gap: 10px; opacity: 0; }
+    .wm-screen-1 { background: linear-gradient(150deg, #0F203C, #1B3358); }
+    .wm-screen-2 { background: linear-gradient(150deg, #065F46, #059669); }
+    .wm-screen-3 { background: linear-gradient(150deg, #4A0E17, #861B29); }
+    .wm-screen-top { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; opacity: .75; margin-bottom: 6px; }
+    .wm-screen-avatar { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 9px; font-weight: 800; }
+    .wm-screen-h { font-size: 14px; font-weight: 800; line-height: 1.2; }
+    .wm-screen-sub { font-size: 10px; opacity: .8; line-height: 1.4; }
+    .wm-screen-card { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 10px; font-size: 9.5px; line-height: 1.35; font-weight: 600; }
+    .wm-screen-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.2); overflow: hidden; }
+    .wm-screen-bar span { display: block; height: 100%; background: rgba(255,255,255,.85); width: 70%; }
+    .wm-app-features { display: flex; flex-direction: column; gap: 10px; }
+    .wm-app-feature { display: flex; align-items: flex-start; gap: 10px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 14px; padding: 12px; box-shadow: var(--shadow-sm); }
+    .wm-app-feature-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--color-accent-soft); color: var(--color-accent-hover); display: grid; place-items: center; flex-shrink: 0; }
+    .wm-app-feature-title { font-size: 12.5px; font-weight: 800; color: var(--color-text); margin-bottom: 2px; }
+    .wm-app-feature-text { font-size: 11.5px; color: var(--color-text-muted); line-height: 1.4; }
+
+    /* ============ UPDATES ============ */
+    .wm-updates { display: flex; flex-direction: column; gap: 10px; }
+    .wm-update { display: flex; gap: 12px; align-items: flex-start; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 14px; padding: 13px 14px; box-shadow: var(--shadow-sm); transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+    .wm-update:hover { box-shadow: var(--shadow-md); border-color: var(--color-accent); }
+    .wm-update-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--color-accent-soft); color: var(--color-accent-hover); display: grid; place-items: center; flex-shrink: 0; }
+    .wm-update-title { font-size: 13px; font-weight: 700; color: var(--color-text); }
+    .wm-update-meta { font-size: 11.5px; color: var(--color-text-muted); margin-top: 2px; line-height: 1.45; }
+    .wm-pin { display: inline-block; font-size: 10px; font-weight: 800; color: #fff; background: var(--color-danger); border-radius: 999px; padding: 1px 8px; margin-right: 6px; vertical-align: 1px; }
+
+    /* ============ ACHIEVEMENTS ============ */
+    .wm-ach-track { display: flex; gap: 14px; width: max-content; padding: 6px 16px 46px; }
+    .wm-ach { width: 220px; flex-shrink: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-sm); }
+    .wm-ach-year { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; color: var(--color-accent-hover); text-transform: uppercase; margin-bottom: 6px; }
+    .wm-ach-title { font-size: 14px; font-weight: 800; color: var(--color-text); margin-bottom: 4px; line-height: 1.25; }
+    .wm-ach-desc { font-size: 12px; color: var(--color-text-muted); line-height: 1.45; }
+    .wm-ach-progress { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; z-index: 5; }
+    .wm-ach-progress-track { width: 140px; height: 4px; border-radius: 999px; background: var(--color-border-strong); overflow: hidden; }
+    .wm-ach-progress-track span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); transform: scaleX(0); transform-origin: 0 50%; }
+    .wm-ach-section { overflow: hidden; position: relative; }
+
+    /* ============ CTA ============ */
+    .wm-cta { border-radius: 20px; padding: 24px 20px; color: #fff; background: radial-gradient(circle at 90% 10%, rgba(245,158,11,.35), transparent 45%), linear-gradient(135deg, #0F203C 0%, #1B3358 100%); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; box-shadow: 0 18px 42px rgba(15,32,60,.25); will-change: transform; }
+    html[data-theme="maroon"] .wm-cta { background: radial-gradient(circle at 90% 10%, rgba(212,175,55,.35), transparent 45%), linear-gradient(135deg, #4A0E17 0%, #6B131F 100%); }
+    html[data-theme="black-gold"] .wm-cta { background: radial-gradient(circle at 90% 10%, rgba(212,175,55,.3), transparent 45%), linear-gradient(135deg, #0B0B0E 0%, #1F1809 100%); border: 1px solid rgba(212,175,55,.35); }
+    .wm-cta-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+    .wm-cta-sub { font-size: 13px; color: rgba(255,255,255,.8); line-height: 1.5; max-width: 520px; }
+
+    /* ============ FOOTER ============ */
+    .wm-footer { background: var(--color-primary); color: rgba(255,255,255,.82); padding: 32px 0 20px; position: relative; overflow: hidden; }
+    .wm-footer-watermark { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-size: clamp(64px, 16vw, 200px); font-weight: 900; letter-spacing: -0.04em; color: rgba(255,255,255,.05); white-space: nowrap; pointer-events: none; user-select: none; line-height: 1; will-change: transform; z-index: 0; }
+    .wm-footer .wm-container { position: relative; z-index: 1; }
+    .wm-footer-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-bottom: 22px; }
+    .wm-footer h4 { color: #fff; font-size: 13px; font-weight: 800; margin-bottom: 10px; letter-spacing: .02em; }
+    .wm-footer p, .wm-footer li { font-size: 12.5px; line-height: 1.6; }
+    .wm-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    .wm-footer a { color: rgba(255,255,255,.82); text-decoration: none; position: relative; }
+    .wm-footer a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms ease; }
+    .wm-footer a:hover::after { transform: scaleX(1); }
+    .wm-footer-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .wm-footer-brand img { width: 38px; height: 38px; border-radius: 50%; background: #fff; padding: 1px; object-fit: cover; }
+    .wm-footer-brand-name { color: #fff; font-weight: 800; font-size: 15px; }
+    .wm-footer-bottom { border-top: 1px solid rgba(255,255,255,.14); padding-top: 14px; font-size: 11.5px; color: rgba(255,255,255,.6); display: flex; flex-direction: column; gap: 4px; text-align: center; }
+    .wm-footer .icon { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; color: #FBBF24; }
+    html[data-theme="maroon"] .wm-footer .icon, html[data-theme="black-gold"] .wm-footer .icon { color: #F6E27A; }
+
+    /* ============ SECTION RAIL ============ */
+    .wm-rail { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 80; display: none; flex-direction: column; gap: 10px; }
+    .wm-rail-dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--color-border-strong); border: none; padding: 0; cursor: pointer; transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease; }
+    .wm-rail-dot:hover { transform: scale(1.35); }
+    .wm-rail-dot.active { background: var(--color-accent); box-shadow: 0 0 0 4px rgba(245,158,11,.22); transform: scale(1.25); }
+    html[data-theme="maroon"] .wm-rail-dot.active { box-shadow: 0 0 0 4px rgba(134,27,41,.25); }
+    html[data-theme="black-gold"] .wm-rail-dot.active { background: #F6E27A; box-shadow: 0 0 0 4px rgba(212,175,55,.25); }
+    .wm-rail-tip { position: absolute; right: 18px; top: 50%; transform: translateY(-50%) translateX(6px); background: #0B172A; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 150ms ease, transform 150ms ease; }
+    .wm-rail-dot:hover .wm-rail-tip { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+    /* ============ BACK TO TOP ============ */
+    .wm-back-top { position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; border-radius: 50%; background: var(--color-primary); color: #fff; display: grid; place-items: center; cursor: pointer; border: none; box-shadow: 0 10px 24px rgba(15,32,60,.35); z-index: 90; opacity: 0; pointer-events: none; transform: translateY(14px); transition: opacity 220ms ease, transform 220ms ease, background 180ms ease; }
+    .wm-back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .wm-back-top:hover { background: var(--color-accent); }
+    .wm-back-top .icon { width: 20px; height: 20px; }
+
+    /* ============ BUTTON SHINE ============ */
+    .btn-primary, .wm-btn-light { position: relative; overflow: hidden; }
+    .btn-primary::after { content: ""; position: absolute; top: 0; left: -60%; width: 38%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: wmShine 4.2s ease-in-out infinite; pointer-events: none; }
+    @keyframes wmShine { 0% { left: -60%; } 55% { left: 130%; } 100% { left: 130%; } }
+
+    /* ============ MODAL / TOAST ============ */
+    .wm-modal-overlay { position: fixed; inset: 0; z-index: 450; background: rgba(15, 23, 42, .62); display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(6px); }
+    .wm-modal-overlay[hidden] { display: none !important; }
+    .wm-modal { background: var(--color-surface); border-radius: 18px; width: 100%; max-width: 420px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.35); border: 1px solid var(--color-border); }
+    .wm-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .wm-modal-title { font-size: 17px; font-weight: 800; color: var(--color-text); display: flex; align-items: center; gap: 8px; }
+    .wm-modal-title .icon { color: var(--color-accent-hover); }
+    .wm-steps { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .wm-step { display: flex; gap: 10px; align-items: flex-start; background: var(--color-surface-2); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--color-text); line-height: 1.45; }
+    .wm-step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--color-primary); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+    .wm-modal-note { font-size: 11.5px; color: var(--color-text-muted); line-height: 1.5; margin-top: 8px; }
+    .wm-toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: #0B172A; color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.35); z-index: 600; opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease; max-width: 90vw; text-align: center; }
+    .wm-toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+    /* ============ NOISE OVERLAY ============ */
+    .wm-noise { position: fixed; inset: 0; pointer-events: none; z-index: 70; opacity: .035; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html.wm-loading .wm-preloader { display: none; }
+      html.wm-cursor-ready .wm-cursor { display: none; }
+      .btn-primary::after, .wm-kicker::after { animation: none; }
+    }
+
+    @media (min-width: 768px) {
+      .wm-nav { display: flex; }
+      .wm-hero { padding: 48px 0 54px; }
+      .wm-hero-grid { grid-template-columns: 1.05fr .95fr; gap: 34px; }
+      .wm-hero h1 { font-size: 2.25rem; }
+      .wm-hero p { font-size: 14.5px; }
+      .wm-stats { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .wm-about-grid { grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: start; }
+      .wm-values-grid { grid-template-columns: repeat(4, 1fr); }
+      .wm-fac-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .wm-portals-track { display: flex; flex-wrap: nowrap; gap: 16px; width: max-content; padding: 6px 16px 42px; }
+      .wm-portal { width: 360px; flex-shrink: 0; }
+      .wm-portals-progress { display: flex; }
+      .wm-gallery-item { width: 320px; }
+      .wm-ach { width: 260px; }
+      .wm-app-grid { grid-template-columns: 1fr 1fr; gap: 34px; }
+      .wm-footer-grid { grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; }
+      .wm-footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
+      .wm-cta { flex-direction: row; align-items: center; justify-content: space-between; padding: 28px 30px; }
+      .wm-section h2 { font-size: 1.55rem; }
+      .wm-modal { padding: 24px; }
+    }
+    @media (min-width: 1024px) { .wm-rail { display: flex; } }
+    @media (max-width: 420px) {
+      .wm-brand-sub { display: none; }
+      .wm-hero h1 { font-size: 1.45rem; }
+      .wm-about-highlights { grid-template-columns: 1fr; }
+      .wm-values-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="wm-landing">
+
+  <div class="wm-preloader" id="wmPreloader" aria-hidden="true">
+    <div class="wm-pre-inner">
+      <div class="wm-pre-mark">WA</div>
+      <div class="wm-pre-name" id="wmPreName"><span>W</span><span>e</span><span>m</span><span>b</span><span>l</span><span>e</span><span>y</span><span>&nbsp;</span><span>C</span><span>o</span><span>n</span><span>n</span><span>e</span><span>c</span><span>t</span></div>
+      <div class="wm-pre-sub">Wembley Academy · Khatauli</div>
+      <div class="wm-pre-bar"><span id="wmPreBar"></span></div>
+      <div class="wm-pre-pct" id="wmPrePct">0%</div>
+    </div>
+  </div>
+
+  <div class="wm-progress" id="wmProgress" aria-hidden="true"></div>
+  <div class="wm-noise" aria-hidden="true"></div>
+  <div class="wm-cursor" id="wmCursor" aria-hidden="true"></div>
+  <div class="wm-cursor-label" id="wmCursorLabel" aria-hidden="true"></div>
+  <div class="wm-cursor-img" id="wmCursorImg" aria-hidden="true"><img src="assets/images/wa.jpg" alt="" onerror="this.style.display='none';this.parentNode.style.background='linear-gradient(135deg,#0F203C,#F59E0B)'"></div>
+  <div class="wm-cursor-trail" id="wmTrail1" aria-hidden="true"></div>
+  <div class="wm-cursor-trail" id="wmTrail2" aria-hidden="true"></div>
+  <div class="wm-cursor-trail" id="wmTrail3" aria-hidden="true"></div>
+
+  <svg id="wm-sprite" style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M17.5 14.5a5.5 5.5 0 0 1 4 5.5"/></symbol>
+      <symbol id="i-academics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></symbol>
+      <symbol id="i-staff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5V21h16"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-3.5L14 9V3"/><path d="M8.5 14h7"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 11h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M7 4v3M17 4v3"/></symbol>
+      <symbol id="i-sports" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9"/><path d="M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/><path d="M3.5 9h17M3.5 15h17"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3 1-7z"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7 7 .9-5 4.8 1.2 7L12 18l-6.2 3.7L7 14.7 2 9.9 9 9z"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="wm-topbar">Admissions Open 2025–26 · <span>Nursery to Class 12</span> · Khatauli, Muzaffarnagar (UP)</div>
+
+  <header class="wm-header" id="wmHeader">
+    <div class="wm-container wm-header-inner">
+      <a class="wm-brand" href="index.html">
+        <img class="wm-brand-logo" src="assets/logo/favicon.png" alt="Wembley Academy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <span class="wm-brand-fallback">WA</span>
+        <span>
+          <span class="wm-brand-name">Wembley Academy</span>
+          <span class="wm-brand-sub" style="display:block">Khatauli · Wembley Connect</span>
+        </span>
+      </a>
+      <nav class="wm-nav" id="wmNav" aria-label="Main navigation">
+        <a href="#about" data-nav-link>About</a>
+        <a href="#values" data-nav-link>Values</a>
+        <a href="#facilities" data-nav-link>Facilities</a>
+        <a href="#gallery" data-nav-link>Gallery</a>
+        <a href="#portals" data-nav-link>Portals</a>
+        <a href="#app" data-nav-link>App</a>
+        <a href="#contact" data-nav-link>Contact</a>
+      </nav>
+      <div class="wm-header-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-install data-magnetic data-cursor-label="Install">
+          <svg class="icon icon-sm"><use href="#i-download"></use></svg>
+          Install
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="wm-hero" id="hero">
+      <div class="wm-orb wm-orb-1" aria-hidden="true"></div>
+      <div class="wm-orb wm-orb-2" aria-hidden="true"></div>
+      <div class="wm-hero-particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="wm-container">
+        <div class="wm-hero-grid">
+          <div>
+            <span class="wm-hero-eyebrow" data-hero="eyebrow">
+              <svg class="icon" style="width:13px;height:13px"><use href="#i-sparkles"></use></svg>
+              Wembley Connect · Digital Campus
+            </span>
+            <h1 data-hero="headline">One Digital Campus for <em>Every Student, Teacher &amp; Parent</em></h1>
+            <p data-hero="copy">The official school platform of Wembley Academy, Khatauli — Digital Diary, Homework, Attendance, Timetable, Exams &amp; Results, Fees and private Staff Connect, all inside one secure app. From Nursery to Class 12.</p>
+            <div class="wm-hero-cta" data-hero="cta">
+              <a class="btn btn-primary btn-lg" href="pages/auth/student-login.html" data-magnetic data-cursor-label="Open">
+                Open Student Portal
+                <svg class="icon"><use href="#i-arrow-right"></use></svg>
+              </a>
+              <button type="button" class="btn btn-lg wm-btn-light" data-install data-magnetic data-cursor-label="Install">
+                <svg class="icon"><use href="#i-download"></use></svg>
+                Install Wembley Connect
+              </button>
+            </div>
+            <div class="wm-hero-points" data-hero="points">
+              <span><svg class="icon"><use href="#i-check"></use></svg> Secure school-issued login</span>
+              <span><svg class="icon"><use href="#i-check"></use></svg> Works offline (PWA)</span>
+              <span><svg class="icon"><use href="#i-check"></use></svg> Android-ready</span>
+            </div>
+          </div>
+
+          <div class="wm-hero-side" data-hero="photoWrap">
+            <div class="wm-hero-emblem" id="wmHeroEmblem" aria-hidden="true">WA</div>
+            <div class="wm-photo-card" data-hero-photo>
+              <img src="assets/logo/wa.jpg" alt="Wembley Academy campus" onerror="this.style.display='none';document.getElementById('wmPhotoFallback').style.display='flex';">
+              <div class="wm-photo-fallback" id="wmPhotoFallback">
+                <div class="big">Wembley Academy</div>
+                <div class="small">Khatauli, Muzaffarnagar · Nursery to Class 12</div>
+              </div>
+            </div>
+            <div class="wm-photo-chips" data-hero="chips">
+              <span class="wm-chip"><svg class="icon"><use href="#i-academics"></use></svg> Nursery – Class 12</span>
+              <span class="wm-chip"><svg class="icon"><use href="#i-sparkles"></use></svg> Science · Commerce · Arts</span>
+              <span class="wm-chip"><svg class="icon"><use href="#i-shield"></use></svg> Secure &amp; Private</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wm-stats" data-stats>
+          <div class="wm-stat"><div class="wm-stat-val" data-count="640" data-suffix="+">0+</div><div class="wm-stat-label">Students (Nursery–12)</div></div>
+          <div class="wm-stat"><div class="wm-stat-val" data-count="42" data-suffix="+">0+</div><div class="wm-stat-label">Teachers &amp; Staff</div></div>
+          <div class="wm-stat"><div class="wm-stat-val" data-count="94" data-suffix="%">0%</div><div class="wm-stat-label">Average Attendance</div></div>
+          <div class="wm-stat"><div class="wm-stat-val" data-count="12" data-suffix="">0</div><div class="wm-stat-label">Classes + Pre-Primary</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="wm-marquee" aria-hidden="true">
+      <div class="wm-marquee-track" id="wmMarquee">
+        <span>Nursery <i></i> LKG <i></i> UKG <i></i> Class 1–5 <i></i> Class 6–8 <i></i> Class 9–10 <i></i> Class 11–12</span>
+        <span>Science <i></i> Commerce <i></i> Arts <i></i> Smart Classrooms <i></i> Labs <i></i> Library <i></i> Sports</span>
+        <span>Nursery <i></i> LKG <i></i> UKG <i></i> Class 1–5 <i></i> Class 6–8 <i></i> Class 9–10 <i></i> Class 11–12</span>
+        <span>Science <i></i> Commerce <i></i> Arts <i></i> Smart Classrooms <i></i> Labs <i></i> Library <i></i> Sports</span>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="wm-section" id="about">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>About the School</div>
+        <h2>Wembley Academy, Khatauli</h2>
+        <svg class="wm-divider-svg" id="wmDividerSvg" viewBox="0 0 320 26" aria-hidden="true">
+          <path d="M10 13 Q 60 4, 110 13 T 210 13 T 310 13" />
+        </svg>
+
+        <div class="wm-about-grid" style="margin-top:16px">
+          <div class="wm-about-text">
+            <p data-lines>Wembley Academy, Khatauli (Muzaffarnagar, Uttar Pradesh) is a trusted school educating students from Nursery, LKG and UKG through Class 12. Our focus is not just completing the syllabus, but building every child's character, confidence and curiosity.</p>
+            <p data-lines>For Classes 11 and 12, we offer Science, Commerce and Arts streams — supported by experienced faculty, well-equipped laboratories and personal attention. Every class is organised into sections (A / B / C) so the teacher–student ratio stays balanced.</p>
+            <p data-lines>Wembley Connect is the digital campus of the school. Students can view their diary, homework, attendance, timetable, notices, results and fees from the app; teachers manage attendance, homework and staff communication; and the administration runs the whole school from a single dashboard.</p>
+          </div>
+
+          <div class="wm-about-highlights">
+            <div class="wm-hl" data-reveal><svg class="icon"><use href="#i-academics"></use></svg><div><div class="wm-hl-title">Nursery to Class 12</div><div class="wm-hl-sub">Pre-Primary, Primary, Middle, Secondary and Senior Secondary</div></div></div>
+            <div class="wm-hl" data-reveal><svg class="icon"><use href="#i-users"></use></svg><div><div class="wm-hl-title">Experienced Faculty</div><div class="wm-hl-sub">Subject specialists with small, focused class sizes</div></div></div>
+            <div class="wm-hl" data-reveal><svg class="icon"><use href="#i-shield"></use></svg><div><div class="wm-hl-title">Safe &amp; Secure</div><div class="wm-hl-sub">School-issued logins and role-based access to private data</div></div></div>
+            <div class="wm-hl" data-reveal><svg class="icon"><use href="#i-chat"></use></svg><div><div class="wm-hl-title">Teacher–Parent Connect</div><div class="wm-hl-sub">Notices, queries and diary entries — fully transparent</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VALUES -->
+    <section class="wm-section wm-section-alt" id="values">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Core Values</div>
+        <h2>The Principles That Guide Every Child</h2>
+        <p class="wm-section-sub" data-reveal>Character first. Then marks. Then mastery. These values shape every classroom, every activity and every conversation on campus.</p>
+
+        <div class="wm-values-grid" id="wmValuesGrid">
+          <div class="wm-value" data-value>
+            <div class="wm-value-inner">
+              <div class="wm-value-icon"><svg class="icon"><use href="#i-heart"></use></svg></div>
+              <div class="wm-value-title">Kindness</div>
+              <div class="wm-value-text">We treat every student, teacher and parent with respect and empathy.</div>
+            </div>
+          </div>
+          <div class="wm-value" data-value>
+            <div class="wm-value-inner">
+              <div class="wm-value-icon"><svg class="icon"><use href="#i-target"></use></svg></div>
+              <div class="wm-value-title">Discipline</div>
+              <div class="wm-value-text">Punctuality, neat work and respect for rules form the base of every success.</div>
+            </div>
+          </div>
+          <div class="wm-value" data-value>
+            <div class="wm-value-inner">
+              <div class="wm-value-icon"><svg class="icon"><use href="#i-star"></use></svg></div>
+              <div class="wm-value-title">Excellence</div>
+              <div class="wm-value-text">We help every child set high standards and reach them steadily.</div>
+            </div>
+          </div>
+          <div class="wm-value" data-value>
+            <div class="wm-value-inner">
+              <div class="wm-value-icon"><svg class="icon"><use href="#i-sparkles"></use></svg></div>
+              <div class="wm-value-title">Curiosity</div>
+              <div class="wm-value-text">Questions are welcome. Discovery is encouraged. Learning never stops.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNEY (Timeline) -->
+    <section class="wm-section" id="journey">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Learning Journey</div>
+        <h2>From Curiosity to Mastery — Step by Step</h2>
+        <p class="wm-section-sub" data-reveal>A clear path through school so every child, and every parent, knows exactly what comes next.</p>
+
+        <div class="wm-journey" id="wmJourney">
+          <div class="wm-journey-progress" id="wmJourneyProgress"></div>
+
+          <div class="wm-journey-node" data-journey>
+            <div class="wm-journey-step">Stage 01 · Pre-Primary</div>
+            <div class="wm-journey-title">Nursery, LKG &amp; UKG</div>
+            <div class="wm-journey-desc">Play-based learning that builds language, number sense, motor skills and confidence.</div>
+          </div>
+          <div class="wm-journey-node" data-journey>
+            <div class="wm-journey-step">Stage 02 · Primary</div>
+            <div class="wm-journey-title">Classes 1 to 5</div>
+            <div class="wm-journey-desc">Strong foundation in languages, mathematics, science and social studies, plus good study habits.</div>
+          </div>
+          <div class="wm-journey-node" data-journey>
+            <div class="wm-journey-step">Stage 03 · Middle</div>
+            <div class="wm-journey-title">Classes 6 to 8</div>
+            <div class="wm-journey-desc">Concept clarity, project-based learning, computer science and the beginning of specialised subjects.</div>
+          </div>
+          <div class="wm-journey-node" data-journey>
+            <div class="wm-journey-step">Stage 04 · Secondary</div>
+            <div class="wm-journey-title">Classes 9 &amp; 10</div>
+            <div class="wm-journey-desc">Board-focused preparation in a full range of academic and co-curricular subjects.</div>
+          </div>
+          <div class="wm-journey-node" data-journey>
+            <div class="wm-journey-step">Stage 05 · Senior Secondary</div>
+            <div class="wm-journey-title">Classes 11 &amp; 12 — Science · Commerce · Arts</div>
+            <div class="wm-journey-desc">Specialised streams with expert faculty, practical labs and career guidance for the next chapter.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACILITIES -->
+    <section class="wm-section wm-section-alt" id="facilities">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Campus &amp; Facilities</div>
+        <h2>Everything That Helps Every Child Move Forward</h2>
+        <p class="wm-section-sub" data-reveal>From modern classrooms to science labs, sports and safe transport — built for a complete education.</p>
+
+        <div class="wm-fac-grid">
+          <div class="wm-fac" data-reveal data-tilt data-cursor-label="Explore"><div class="wm-fac-icon"><svg class="icon"><use href="#i-home"></use></svg></div><div class="wm-fac-title">Smart Classrooms</div><div class="wm-fac-text">Spacious, well-lit classrooms with visual learning support.</div></div>
+          <div class="wm-fac" data-reveal data-tilt data-cursor-label="Explore"><div class="wm-fac-icon"><svg class="icon"><use href="#i-flask"></use></svg></div><div class="wm-fac-title">Science Labs</div><div class="wm-fac-text">Physics, Chemistry and Biology practical labs for Classes 9–12.</div></div>
+          <div class="wm-fac" data-reveal data-tilt data-cursor-label="Explore"><div class="wm-fac-icon"><svg class="icon"><use href="#i-monitor"></use></svg></div><div class="wm-fac-title">Computer Lab</div><div class="wm-fac-text">Hands-on computer science and digital literacy sessions.</div></div>
+          <div class="wm-fac" data-reveal data-tilt data-cursor-label="Explore"><div class="wm-fac-icon"><svg class="icon"><use href="#i-book"></use></svg></div><div class="wm-fac-title">Library</div><div class="wm-fac-text">Reference books, storybooks and competitive exam material.</div></div>
+          <div class="wm-fac" data-reveal data-tilt data-cursor-label="Explore"><div class="wm-fac-icon"><svg class="icon"><use href="#i-sports"></use></svg></div><div class="wm-fac-title">Sports &amp; Activities</div><div class="wm-fac-text">Playground, physical education, cultural and co-curricular events.</div></div>
+          <div class="wm-fac" data-reveal data-tilt data-cursor-label="Explore"><div class="wm-fac-icon"><svg class="icon"><use href="#i-bus"></use></svg></div><div class="wm-fac-title">Safe Transport</div><div class="wm-fac-text">School bus routes covering nearby areas of Khatauli.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="wm-section wm-gallery-section" id="gallery">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Campus Gallery</div>
+        <h2>A Glimpse of Everyday Life at Wembley</h2>
+        <p class="wm-section-sub" data-reveal>Scroll horizontally on desktop to move through the campus. Photos can be added later — the layout handles any images you upload.</p>
+      </div>
+
+      <div class="wm-gallery-viewport">
+        <div class="wm-gallery-track" id="wmGalleryTrack">
+          <div class="wm-gallery-item" data-gallery-item data-cursor-img><img src="assets/logo/wa.jpg" alt="Main building" style="object-position: 50% 30%" onerror="this.parentNode.style.background='linear-gradient(135deg,#0F203C,#F59E0B)'"><div class="wm-gallery-label"><strong>Main Building</strong><span>Wembley Academy</span></div></div>
+          <div class="wm-gallery-item" data-gallery-item data-cursor-img><img src="assets/images/wa.jpg" alt="Classroom wing" style="object-position: 20% 50%" onerror="this.parentNode.style.background='linear-gradient(135deg,#065F46,#10B981)'"><div class="wm-gallery-label"><strong>Classroom Wing</strong><span>Smart classrooms</span></div></div>
+          <div class="wm-gallery-item" data-gallery-item data-cursor-img><img src="assets/images/wa.jpg" alt="Science lab" style="object-position: 70% 40%" onerror="this.parentNode.style.background='linear-gradient(135deg,#4A0E17,#861B29)'"><div class="wm-gallery-label"><strong>Science Labs</strong><span>Physics · Chemistry · Biology</span></div></div>
+          <div class="wm-gallery-item" data-gallery-item data-cursor-img><img src="assets/images/wa.jpg" alt="Library" style="object-position: 40% 70%" onerror="this.parentNode.style.background='linear-gradient(135deg,#1B3358,#0F203C)'"><div class="wm-gallery-label"><strong>Library</strong><span>Reading &amp; reference</span></div></div>
+          <div class="wm-gallery-item" data-gallery-item data-cursor-img><img src="assets/images/wa.jpg" alt="Playground" style="object-position: 80% 60%" onerror="this.parentNode.style.background='linear-gradient(135deg,#065F46,#0F203C)'"><div class="wm-gallery-label"><strong>Playground</strong><span>Sports &amp; activities</span></div></div>
+          <div class="wm-gallery-item" data-gallery-item data-cursor-img><img src="assets/images/wa.jpg" alt="Assembly" style="object-position: 60% 20%" onerror="this.parentNode.style.background='linear-gradient(135deg,#0F203C,#7C3AED)'"><div class="wm-gallery-label"><strong>Morning Assembly</strong><span>Values in action</span></div></div>
+        </div>
+      </div>
+
+      <div class="wm-gallery-progress" aria-hidden="true">
+        <div class="wm-gallery-progress-track"><span id="wmGalleryProgressBar"></span></div>
+      </div>
+    </section>
+
+    <!-- PORTALS -->
+    <section class="wm-section wm-portals-section" id="portals">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Wembley Connect Portals</div>
+        <h2>Three Separate Portals — One Shared School System</h2>
+        <p class="wm-section-sub" data-reveal>Each role has its own secure portal. Login IDs are issued by the school office — there is no public sign-up.</p>
+      </div>
+
+      <div class="wm-portals-viewport">
+        <div class="wm-portals-track" id="wmPortalsTrack">
+          <article class="wm-portal wm-portal-student" data-portal-card data-tilt data-cursor-label="Open">
+            <div class="wm-portal-head">
+              <div class="wm-portal-icon"><svg class="icon icon-lg"><use href="#i-academics"></use></svg></div>
+              <div><div class="wm-portal-title">Student Portal</div><div class="wm-portal-tag">Nursery – Class 12</div></div>
+            </div>
+            <p class="wm-portal-desc">A mobile-first app for students — every part of their academic life in one secure place.</p>
+            <ul class="wm-portal-list">
+              <li><svg class="icon"><use href="#i-check"></use></svg> Digital Diary &amp; Homework</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Attendance &amp; Timetable</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Exam Report &amp; Fees Details</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Notices &amp; Query Box</li>
+            </ul>
+            <a class="btn btn-primary btn-block wm-portal-btn" href="pages/auth/student-login.html" data-magnetic data-cursor-label="Open">Student Login <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="wm-portal wm-portal-teacher" data-portal-card data-tilt data-cursor-label="Open">
+            <div class="wm-portal-head">
+              <div class="wm-portal-icon"><svg class="icon icon-lg"><use href="#i-staff"></use></svg></div>
+              <div><div class="wm-portal-title">Teacher Portal</div><div class="wm-portal-tag">Faculty &amp; Staff</div></div>
+            </div>
+            <p class="wm-portal-desc">Attendance, homework publishing and private Staff Connect communication — all in one place for teachers.</p>
+            <ul class="wm-portal-list">
+              <li><svg class="icon"><use href="#i-check"></use></svg> Mark Attendance &amp; Add Students</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Publish Classwork &amp; Homework</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Class Notice Board</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Staff Connect (private)</li>
+            </ul>
+            <a class="btn btn-secondary btn-block wm-portal-btn" href="pages/auth/teacher-login.html" style="background:var(--emerald-600, #059669);" data-magnetic data-cursor-label="Open">Teacher Login <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="wm-portal wm-portal-admin" data-portal-card data-tilt data-cursor-label="Open">
+            <div class="wm-portal-head">
+              <div class="wm-portal-icon"><svg class="icon icon-lg"><use href="#i-shield"></use></svg></div>
+              <div><div class="wm-portal-title">Admin Portal</div><div class="wm-portal-tag">School Administration</div></div>
+            </div>
+            <p class="wm-portal-desc">Complete control for the school administration — people, academics, finance, exams and daily operations.</p>
+            <ul class="wm-portal-list">
+              <li><svg class="icon"><use href="#i-check"></use></svg> People &amp; Academic Management</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Attendance Authority per Teacher</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Exams, Results &amp; Fee Records</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg> Audit Logs &amp; Reports</li>
+            </ul>
+            <a class="btn btn-secondary btn-block wm-portal-btn" href="pages/auth/admin-login.html" data-magnetic data-cursor-label="Open">Admin Login <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          </article>
+        </div>
+      </div>
+
+      <div class="wm-portals-progress" aria-hidden="true">
+        <span class="wm-portals-counter" id="wmPortalsCounter">1 / 3</span>
+        <div class="wm-portals-progress-track"><span id="wmPortalsProgressBar"></span></div>
+      </div>
+    </section>
+
+    <!-- APP SHOWCASE -->
+    <section class="wm-section wm-section-alt" id="app">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>The App</div>
+        <h2>Wembley Connect — Designed for Every Phone</h2>
+        <p class="wm-section-sub" data-reveal>Install once and the whole school comes with you. The app is lightweight, works offline for reading, and adapts to your role automatically.</p>
+
+        <div class="wm-app-grid">
+          <div class="wm-phone-wrap">
+            <div class="wm-phone" id="wmPhone" data-phone>
+              <div class="wm-phone-screen">
+                <div class="wm-screen wm-screen-1" data-screen="0">
+                  <div class="wm-screen-top"><span class="wm-screen-avatar">SN</span><span>Student · Class 10-A</span></div>
+                  <div class="wm-screen-h">Good morning, Riya</div>
+                  <div class="wm-screen-sub">Today's attendance · Monthly graph</div>
+                  <div class="wm-screen-card">94% present this month · 3 homework pending</div>
+                  <div class="wm-screen-bar"><span></span></div>
+                  <div class="wm-screen-card">Next period · Mathematics · Room 204</div>
+                </div>
+                <div class="wm-screen wm-screen-2" data-screen="1">
+                  <div class="wm-screen-top"><span class="wm-screen-avatar">MV</span><span>Teacher · Mathematics</span></div>
+                  <div class="wm-screen-h">Mark Attendance</div>
+                  <div class="wm-screen-sub">Class 10-A · 16 December 2025</div>
+                  <div class="wm-screen-card">6 present · 0 absent · ready to submit</div>
+                  <div class="wm-screen-bar"><span style="width:100%"></span></div>
+                  <div class="wm-screen-card">Review &amp; submit is one tap away.</div>
+                </div>
+                <div class="wm-screen wm-screen-3" data-screen="2">
+                  <div class="wm-screen-top"><span class="wm-screen-avatar">AD</span><span>Admin · Wembley Academy</span></div>
+                  <div class="wm-screen-h">School at a glance</div>
+                  <div class="wm-screen-sub">640 students · 42 teachers · 94% attendance</div>
+                  <div class="wm-screen-card">2 pending substitutions · 5 open queries</div>
+                  <div class="wm-screen-bar"><span style="width:82%"></span></div>
+                  <div class="wm-screen-card">Reports, audit logs and fees — one dashboard.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wm-app-features">
+            <div class="wm-app-feature" data-reveal><div class="wm-app-feature-icon"><svg class="icon"><use href="#i-download"></use></svg></div><div><div class="wm-app-feature-title">Install in one tap</div><div class="wm-app-feature-text">Add to home screen on Android, iPhone or desktop — no Play Store needed.</div></div></div>
+            <div class="wm-app-feature" data-reveal><div class="wm-app-feature-icon"><svg class="icon"><use href="#i-shield"></use></svg></div><div><div class="wm-app-feature-title">Role-based access</div><div class="wm-app-feature-text">Students, teachers and admins each get their own login and permissions.</div></div></div>
+            <div class="wm-app-feature" data-reveal><div class="wm-app-feature-icon"><svg class="icon"><use href="#i-sparkles"></use></svg></div><div><div class="wm-app-feature-title">Works offline</div><div class="wm-app-feature-text">Diary, timetable, homework and notices remain readable without network.</div></div></div>
+            <div class="wm-app-feature" data-reveal><div class="wm-app-feature-icon"><svg class="icon"><use href="#i-chat"></use></svg></div><div><div class="wm-app-feature-title">Realtime Staff Connect</div><div class="wm-app-feature-text">Private group chat, substitutions and concerns — visible only to staff.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPDATES -->
+    <section class="wm-section" id="updates">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Latest Updates</div>
+        <h2>School Notices &amp; Announcements</h2>
+        <p class="wm-section-sub" data-reveal>The full notice board is available inside the Student Portal and the Admin Portal. Log in to see the latest updates.</p>
+
+        <div class="wm-updates">
+          <div class="wm-update" data-reveal data-cursor-label="Notice"><div class="wm-update-icon"><svg class="icon"><use href="#i-pin"></use></svg></div><div><div class="wm-update-title"><span class="wm-pin">Pinned</span>Parent–Teacher Meeting — 20 Dec 2025</div><div class="wm-update-meta">School-wide · The PTM will be held on Saturday, 20 December 2025 from 9:00 AM to 12:00 PM. Guardians are requested to attend with the student diary.</div></div></div>
+          <div class="wm-update" data-reveal data-cursor-label="Notice"><div class="wm-update-icon"><svg class="icon"><use href="#i-clock"></use></svg></div><div><div class="wm-update-title">Mid-Term Examination Datesheet Released</div><div class="wm-update-meta">Class 10-A · Mid-Term exams begin on 22 December 2025. The datesheet is available in the Student Portal under Notices.</div></div></div>
+          <div class="wm-update" data-reveal data-cursor-label="Notice"><div class="wm-update-icon"><svg class="icon"><use href="#i-clock"></use></svg></div><div><div class="wm-update-title">Winter Vacation — 25 Dec to 1 Jan</div><div class="wm-update-meta">School-wide · The school will remain closed for winter vacation from 25 December 2025 to 1 January 2026. Classes resume on 2 January 2026.</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="wm-section wm-section-alt wm-ach-section" id="achievements">
+      <div class="wm-container">
+        <div class="wm-kicker" data-reveal>Heritage</div>
+        <h2>Milestones from Our Journey</h2>
+        <p class="wm-section-sub" data-reveal>A school built on consistent effort — scroll sideways to walk through the milestones.</p>
+      </div>
+
+      <div class="wm-ach-viewport">
+        <div class="wm-ach-track" id="wmAchTrack">
+          <div class="wm-ach" data-ach><div class="wm-ach-year">Founded</div><div class="wm-ach-title">The Beginning</div><div class="wm-ach-desc">Wembley Academy opens its doors in Khatauli with a promise of value-based education.</div></div>
+          <div class="wm-ach" data-ach><div class="wm-ach-year">Growth</div><div class="wm-ach-title">Primary &amp; Middle Wing</div><div class="wm-ach-desc">New classrooms, library and labs added as student strength crosses 500.</div></div>
+          <div class="wm-ach" data-ach><div class="wm-ach-year">Expansion</div><div class="wm-ach-title">Senior Secondary Wing</div><div class="wm-ach-desc">Science, Commerce and Arts streams introduced for Classes 11 and 12.</div></div>
+          <div class="wm-ach" data-ach><div class="wm-ach-year">Digital</div><div class="wm-ach-title">Wembley Connect Launched</div><div class="wm-ach-desc">A complete digital campus — diary, attendance, results, fees and Staff Connect.</div></div>
+          <div class="wm-ach" data-ach><div class="wm-ach-year">Today</div><div class="wm-ach-title">640+ Students, 42+ Teachers</div><div class="wm-ach-desc">A thriving community that keeps growing, year after year.</div></div>
+        </div>
+      </div>
+
+      <div class="wm-ach-progress" aria-hidden="true">
+        <div class="wm-ach-progress-track"><span id="wmAchProgressBar"></span></div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="wm-section" id="install-cta">
+      <div class="wm-container">
+        <div class="wm-cta" data-cta>
+          <div>
+            <div class="wm-cta-title" data-cta-title>Install the Wembley Connect app</div>
+            <div class="wm-cta-sub" data-cta-sub>Install in one tap on Android. Diary, homework, attendance and notices stay available offline too. Login IDs are issued by the school office.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-install data-magnetic data-cursor-label="Install">
+            <svg class="icon"><use href="#i-download"></use></svg>
+            Install App Now
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wm-footer" id="contact">
+    <div class="wm-footer-watermark" aria-hidden="true">WEMBLEY</div>
+    <div class="wm-container">
+      <div class="wm-footer-grid">
+        <div data-reveal>
+          <div class="wm-footer-brand">
+            <img src="assets/logo/favicon.png" alt="" onerror="this.style.display='none'">
+            <span class="wm-footer-brand-name">Wembley Academy</span>
+          </div>
+          <p>Khatauli, Muzaffarnagar, Uttar Pradesh · Nursery to Class 12. Wembley Connect — a digital diary, attendance, results, fees and staff communication platform.</p>
+        </div>
+        <div data-reveal>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#about">About the School</a></li>
+            <li><a href="#facilities">Facilities</a></li>
+            <li><a href="#portals">Portals</a></li>
+            <li><a href="pages/auth/student-login.html">Student Login</a></li>
+            <li><a href="pages/auth/teacher-login.html">Teacher Login</a></li>
+            <li><a href="pages/auth/admin-login.html">Admin Login</a></li>
+          </ul>
+        </div>
+        <div data-reveal>
+          <h4>Contact</h4>
+          <ul>
+            <li><svg class="icon"><use href="#i-pin"></use></svg> Khatauli, Muzaffarnagar, Uttar Pradesh</li>
+            <li><svg class="icon"><use href="#i-phone"></use></svg> School Office (number to be updated)</li>
+            <li><svg class="icon"><use href="#i-clock"></use></svg> Monday to Saturday · 8:00 AM – 2:00 PM</li>
+            <li><svg class="icon"><use href="#i-academics"></use></svg> Nursery to Class 12 · Science · Commerce · Arts</li>
+          </ul>
+        </div>
+      </div>
+      <div class="wm-footer-bottom" data-reveal>
+        <span>© 2025 Wembley Academy, Khatauli · Wembley Connect</span>
+        <span>Built by Kartik Saini · Secure School Management Platform</span>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="wm-back-top" id="wmBackTop" aria-label="Back to top"><svg class="icon"><use href="#i-arrow-up"></use></svg></button>
+
+  <div class="wm-modal-overlay" id="installModal" hidden role="dialog" aria-modal="true" aria-label="Install Wembley Connect">
+    <div class="wm-modal">
+      <div class="wm-modal-head">
+        <div class="wm-modal-title"><svg class="icon"><use href="#i-download"></use></svg>Install Wembley Connect</div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" id="installModalClose" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <p style="font-size:13px;color:var(--color-text-muted);line-height:1.5">The browser's native install prompt isn't available on this device right now. You can install manually:</p>
+      <div class="wm-steps">
+        <div class="wm-step"><span class="wm-step-num">1</span><span><strong>Android (Chrome):</strong> Browser menu (⋮) → <em>Install app</em> or <em>Add to Home screen</em>.</span></div>
+        <div class="wm-step"><span class="wm-step-num">2</span><span><strong>iPhone (Safari):</strong> Share button → <em>Add to Home Screen</em>.</span></div>
+        <div class="wm-step"><span class="wm-step-num">3</span><span><strong>Desktop (Chrome / Edge):</strong> Click the install icon in the address bar, or menu → <em>Install Wembley Connect</em>.</span></div>
+      </div>
+      <p class="wm-modal-note">The install option only appears when the site is served over HTTPS or localhost, and app icons (<code>assets/logo/app-icon-192.png</code>, <code>app-icon-512.png</code>) are available.</p>
+      <button type="button" class="btn btn-primary btn-block" id="installModalOk" style="margin-top:14px">Got it</button>
+    </div>
+  </div>
+
+  <div class="wm-toast" id="wmToast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+
+      /* ---------- 1. Theme ---------- */
+      try {
+        var t = localStorage.getItem('wembley:portal-theme') || localStorage.getItem('wembley:auth-theme');
+        if (t === 'maroon') document.documentElement.setAttribute('data-theme', 'maroon');
+        else if (t === 'black-gold') document.documentElement.setAttribute('data-theme', 'black-gold');
+        else document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+
+      /* ---------- 2. Toast ---------- */
+      var toastEl = document.getElementById('wmToast');
+      var toastTimer = null;
+      function toast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+      }
+
+      /* ---------- 3. Service Worker ---------- */
+      if ('serviceWorker' in navigator) {
+        var isLocal = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isLocal) navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+
+      /* ---------- 4. PWA Install ---------- */
+      var deferredPrompt = null;
+      var installBtns = document.querySelectorAll('[data-install]');
+      var installModal = document.getElementById('installModal');
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
+      window.addEventListener('appinstalled', function () { deferredPrompt = null; toast('Wembley Connect installed successfully ✓'); });
+      function isStandalone() {
+        try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; if (window.navigator.standalone === true) return true; } catch (e) {}
+        return false;
+      }
+      function openInstallModal() { if (installModal) installModal.hidden = false; }
+      function closeInstallModal() { if (installModal) installModal.hidden = true; }
+      for (var i = 0; i < installBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            if (isStandalone()) { toast('Wembley Connect is already installed'); return; }
+            if (deferredPrompt) {
+              deferredPrompt.prompt();
+              deferredPrompt.userChoice.then(function (choice) {
+                if (choice && choice.outcome === 'accepted') toast('Installing Wembley Connect…');
+                deferredPrompt = null;
+              }).catch(function () {});
+            } else openInstallModal();
+          });
+        })(installBtns[i]);
+      }
+      var closeBtn = document.getElementById('installModalClose');
+      var okBtn = document.getElementById('installModalOk');
+      if (closeBtn) closeBtn.addEventListener('click', closeInstallModal);
+      if (okBtn) okBtn.addEventListener('click', closeInstallModal);
+      if (installModal) installModal.addEventListener('click', function (e) { if (e.target === installModal) closeInstallModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInstallModal(); });
+
+      /* ============================================================
+         5. MOTION LAYER — GSAP + ScrollTrigger + Lenis
+         ============================================================ */
+      var hasGSAP = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+      var hasLenis = typeof window.Lenis !== 'undefined';
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!hasGSAP || reduceMotion) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
+
+      /* Lenis */
+      var lenis = null;
+      if (hasLenis) {
+        lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.6 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      /* Smooth anchor links */
+      document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href');
+          if (!id || id === '#') return;
+          var el = document.querySelector(id);
+          if (!el) return;
+          e.preventDefault();
+          if (lenis) lenis.scrollTo(el, { offset: -68, duration: 1.15 });
+          else el.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.documentElement.classList.add('wm-loading');
+
+      /* ---------- Text Splitters (custom, since SplitText is paid) ---------- */
+      function splitChars(el) {
+        if (!el) return [];
+        var text = el.textContent || '';
+        el.innerHTML = '';
+        var arr = [];
+        for (var i = 0; i < text.length; i++) {
+          var ch = text.charAt(i);
+          if (ch === ' ') { el.appendChild(document.createTextNode(' ')); continue; }
+          var s = document.createElement('span');
+          s.className = 'wm-char';
+          s.textContent = ch;
+          el.appendChild(s);
+          arr.push(s);
+        }
+        return arr;
+      }
+
+      function splitWords(el) {
+        if (!el) return [];
+        var words = [];
+        var walk = function (node, parent) {
+          if (node.nodeType === 3) {
+            node.textContent.split(/(\s+)/).forEach(function (p) {
+              if (!p) return;
+              if (/^\s+$/.test(p)) { parent.appendChild(document.createTextNode(' ')); return; }
+              var wrap = document.createElement('span');
+              wrap.className = 'wm-word';
+              var inner = document.createElement('span');
+              inner.textContent = p;
+              wrap.appendChild(inner);
+              parent.appendChild(wrap);
+              words.push(inner);
+            });
+          } else if (node.nodeType === 1) {
+            var clone = node.cloneNode(false);
+            parent.appendChild(clone);
+            Array.prototype.slice.call(node.childNodes).forEach(function (c) { walk(c, clone); });
+          }
+        };
+        var nodes = Array.prototype.slice.call(el.childNodes);
+        el.innerHTML = '';
+        nodes.forEach(function (n) { walk(n, el); });
+        return words;
+      }
+
+      function splitLines(el) {
+        if (!el) return [];
+        // Split into words, then group by offsetTop
+        var words = splitWords(el);
+        if (!words.length) return [];
+        var groups = [];
+        var currentTop = null;
+        var current = [];
+        words.forEach(function (w) {
+          var top = Math.round(w.offsetTop / 6) * 6;
+          if (currentTop === null || top === currentTop) {
+            current.push(w);
+            currentTop = top;
+          } else {
+            groups.push(current);
+            current = [w];
+            currentTop = top;
+          }
+        });
+        if (current.length) groups.push(current);
+
+        // Wrap each group in a line span
+        var lineEls = [];
+        groups.forEach(function (grp) {
+          // Find parent of first word that is direct child of el
+          var parent = grp[0].parentNode;
+          while (parent && parent.parentNode !== el) parent = parent.parentNode;
+          if (!parent) return;
+          var range = document.createRange();
+          range.setStartBefore(grp[0]);
+          range.setEndAfter(grp[grp.length - 1]);
+          var lineWrap = document.createElement('span');
+          lineWrap.className = 'wm-line';
+          var inner = document.createElement('span');
+          inner.style.display = 'inline-block';
+          try {
+            range.surroundContents(lineWrap);
+          } catch (e) { return; }
+          lineWrap.appendChild(inner);
+          lineEls.push(inner);
+        });
+        return lineEls;
+      }
+
+      /* ---------- Preloader ---------- */
+      var preloader = document.getElementById('wmPreloader');
+      var preBar = document.getElementById('wmPreBar');
+      var prePct = document.getElementById('wmPrePct');
+      var preLetters = document.querySelectorAll('#wmPreName span');
+      var firstVisit = true;
+      try { firstVisit = !localStorage.getItem('wembley:visited'); } catch (e) {}
+
+      gsap.set(preLetters, { yPercent: 110 });
+      var preObj = { v: 0 };
+
+      function runPreloader(done) {
+        gsap.to(preLetters, { yPercent: 0, duration: 0.55, ease: 'power3.out', stagger: 0.03 });
+        gsap.to(preObj, {
+          v: 100, duration: 1.1, ease: 'power2.inOut',
+          onUpdate: function () {
+            var v = Math.round(preObj.v);
+            if (prePct) prePct.textContent = v + '%';
+            if (preBar) gsap.set(preBar, { scaleX: v / 100 });
+          },
+          onComplete: function () {
+            gsap.to(preloader, {
+              autoAlpha: 0, duration: 0.5, ease: 'power2.out',
+              onComplete: function () {
+                document.documentElement.classList.remove('wm-loading');
+                if (preloader) preloader.style.display = 'none';
+                try { localStorage.setItem('wembley:visited', '1'); } catch (e) {}
+                done();
+              }
+            });
+          }
+        });
+      }
+
+      /* ---------- Hero intro ---------- */
+      var headlineWords = splitWords(document.querySelector('[data-hero="headline"]'));
+      gsap.set(headlineWords, { yPercent: 110 });
+      gsap.set('[data-hero="eyebrow"], [data-hero="copy"], [data-hero="cta"], [data-hero="points"], [data-hero="chips"]', { autoAlpha: 0, y: 22 });
+      gsap.set('[data-hero-photo]', { autoAlpha: 0, scale: 0.94, y: 26, clipPath: 'inset(100% 0% 0% 0% round 20px)' });
+      gsap.set('#wmHeroEmblem', { autoAlpha: 0, scale: 0.5, rotateY: -180 });
+
+      function playHero() {
+        var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        tl.to('[data-hero="eyebrow"]', { autoAlpha: 1, y: 0, duration: 0.45 })
+          .to(headlineWords, { yPercent: 0, duration: 0.85, stagger: 0.05 }, '-=0.18')
+          .to('[data-hero="copy"]', { autoAlpha: 1, y: 0, duration: 0.55 }, '-=0.42')
+          .to('[data-hero="cta"]', { autoAlpha: 1, y: 0, duration: 0.5 }, '-=0.32')
+          .to('[data-hero="points"]', { autoAlpha: 1, y: 0, duration: 0.4 }, '-=0.28')
+          .to('[data-hero-photo]', { autoAlpha: 1, scale: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 0.85 }, '-=0.6')
+          .to('#wmHeroEmblem', { autoAlpha: 1, scale: 1, rotateY: 0, duration: 0.9, ease: 'back.out(1.6)' }, '-=0.5')
+          .to('[data-hero="chips"]', { autoAlpha: 1, y: 0, duration: 0.42, stagger: 0.06 }, '-=0.5');
+        return tl;
+      }
+
+      /* ---------- Hero particles ---------- */
+      function initHeroParticles() {
+        var wrap = document.querySelector('.wm-hero-particles');
+        if (!wrap) return;
+        var dots = wrap.querySelectorAll('span');
+        dots.forEach(function (d, i) {
+          gsap.set(d, {
+            x: gsap.utils.random(20, window.innerWidth - 20),
+            y: gsap.utils.random(80, 400),
+            scale: gsap.utils.random(0.5, 1.6)
+          });
+          gsap.to(d, {
+            y: '+=100', x: '+=15', duration: gsap.utils.random(8, 14), ease: 'sine.inOut', repeat: -1, yoyo: true,
+            delay: i * 0.25,
+            onStart: function () { gsap.to(d, { opacity: gsap.utils.random(0.3, 0.85), duration: 1.2, ease: 'power1.inOut' }); }
+          });
+        });
+      }
+
+      /* ---------- Hero orbs (mouse + scroll) ---------- */
+      function initHeroOrbs() {
+        var orbs = document.querySelectorAll('.wm-hero .wm-orb');
+        if (!orbs.length) return;
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        var setters = [];
+        orbs.forEach(function (o, idx) {
+          setters.push({ idx: idx, xTo: gsap.quickTo(o, 'x', { duration: 0.8, ease: 'power3' }), yTo: gsap.quickTo(o, 'y', { duration: 0.8, ease: 'power3' }) });
+        });
+        if (fine) {
+          var hero = document.getElementById('hero');
+          if (hero) {
+            hero.addEventListener('mousemove', function (e) {
+              var r = hero.getBoundingClientRect();
+              var mx = (e.clientX - r.left) / r.width - 0.5;
+              var my = (e.clientY - r.top) / r.height - 0.5;
+              setters.forEach(function (s) {
+                var dir = s.idx === 0 ? 1 : -1;
+                s.xTo(mx * 46 * dir);
+                s.yTo(my * 36 * dir);
+              });
+            });
+          }
+        }
+        gsap.to(orbs, {
+          yPercent: function (i) { return i === 0 ? 28 : -24; },
+          ease: 'none',
+          scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+        });
+      }
+
+      /* ---------- Scroll progress bar ---------- */
+      function initScrollProgress() {
+        var bar = document.getElementById('wmProgress');
+        if (!bar) return;
+        gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+      }
+
+      /* ---------- Smart navbar ---------- */
+      function initSmartNav() {
+        var header = document.getElementById('wmHeader');
+        if (!header) return;
+        var lastY = 0;
+        ScrollTrigger.create({
+          start: 0, end: 'max',
+          onUpdate: function (self) {
+            var y = self.scroll();
+            if (y > lastY && y > 150) gsap.to(header, { yPercent: -110, duration: 0.35, ease: 'power2.out' });
+            else gsap.to(header, { yPercent: 0, duration: 0.35, ease: 'power2.out' });
+            lastY = y;
+          }
+        });
+      }
+
+      /* ---------- Active nav ---------- */
+      function initActiveNav() {
+        var links = document.querySelectorAll('[data-nav-link]');
+        if (!links.length) return;
+        ['about', 'values', 'facilities', 'gallery', 'portals', 'app', 'contact'].forEach(function (id) {
+          var sec = document.getElementById(id);
+          if (!sec) return;
+          ScrollTrigger.create({
+            trigger: sec, start: 'top 40%', end: 'bottom 40%',
+            onToggle: function (self) {
+              links.forEach(function (a) {
+                if (a.getAttribute('href') === '#' + id) a.classList.toggle('active', self.isActive);
+              });
+            }
+          });
+        });
+      }
+
+      /* ---------- Batch reveals ---------- */
+      function initReveals() {
+        ScrollTrigger.batch('[data-reveal]', {
+          start: 'top 86%',
+          onEnter: function (batch) {
+            gsap.fromTo(batch, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.75, ease: 'power3.out', stagger: 0.08, overwrite: true });
+          },
+          onLeaveBack: function (batch) {
+            gsap.to(batch, { autoAlpha: 0, y: 34, duration: 0.35, overwrite: true });
+          }
+        });
+      }
+
+      /* ---------- Section headings: word reveal ---------- */
+      function initHeadingReveals() {
+        document.querySelectorAll('.wm-section h2').forEach(function (h) {
+          var words = splitWords(h);
+          gsap.set(words, { yPercent: 110 });
+          gsap.to(words, {
+            yPercent: 0, duration: 0.8, ease: 'power3.out', stagger: 0.045,
+            scrollTrigger: { trigger: h, start: 'top 88%', toggleActions: 'play none none reverse' }
+          });
+        });
+      }
+
+      /* ---------- Line-by-line paragraph reveal ---------- */
+      function initLineReveals() {
+        document.querySelectorAll('[data-lines]').forEach(function (p) {
+          var lines = splitLines(p);
+          if (!lines.length) { gsap.fromTo(p, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, scrollTrigger: { trigger: p, start: 'top 86%' } }); return; }
+          gsap.set(lines, { yPercent: 110 });
+          gsap.to(lines, {
+            yPercent: 0, duration: 0.85, ease: 'power3.out', stagger: 0.09,
+            scrollTrigger: { trigger: p, start: 'top 86%', toggleActions: 'play none none reverse' }
+          });
+        });
+      }
+
+      /* ---------- SVG path draw (manual, since DrawSVG is paid) ---------- */
+      function initSvgPathDraw() {
+        var svg = document.getElementById('wmDividerSvg');
+        if (svg) {
+          var path = svg.querySelector('path');
+          if (path) {
+            var len = path.getTotalLength();
+            gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+            gsap.to(path, {
+              strokeDashoffset: 0, duration: 1.4, ease: 'power2.out',
+              scrollTrigger: { trigger: svg, start: 'top 90%' }
+            });
+          }
+        }
+      }
+
+      /* ---------- Stats counters ---------- */
+      function initStats() {
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+          var target = Number(el.getAttribute('data-count') || 0);
+          var suffix = el.getAttribute('data-suffix') || '';
+          var obj = { val: 0 };
+          var stat = el.closest ? el.closest('.wm-stat') : null;
+          if (stat) gsap.set(stat, { scale: 0.9, autoAlpha: 0.001 });
+          var tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+          if (stat) tl.to(stat, { scale: 1, autoAlpha: 1, duration: 0.55, ease: 'back.out(1.6)' });
+          tl.to(obj, { val: target, duration: 1.4, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(obj.val) + suffix; } }, 0);
+        });
+      }
+
+      /* ---------- Values: stagger + 3D tilt on hover ---------- */
+      function initValues() {
+        var cards = document.querySelectorAll('[data-value]');
+        if (!cards.length) return;
+        gsap.fromTo(cards, { autoAlpha: 0, y: 40, rotateX: -30 }, {
+          autoAlpha: 1, y: 0, rotateX: 0, duration: 0.85, ease: 'power3.out', stagger: 0.1,
+          scrollTrigger: { trigger: '#values', start: 'top 75%' }
+        });
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        if (!fine) return;
+        cards.forEach(function (c) {
+          var inner = c.querySelector('.wm-value-inner');
+          if (!inner) return;
+          gsap.set(inner, { transformPerspective: 900, transformOrigin: 'center' });
+          var rx = gsap.quickTo(inner, 'rotationX', { duration: 0.4, ease: 'power3' });
+          var ry = gsap.quickTo(inner, 'rotationY', { duration: 0.4, ease: 'power3' });
+          c.addEventListener('mousemove', function (e) {
+            var r = c.getBoundingClientRect();
+            var px = (e.clientX - r.left) / r.width - 0.5;
+            var py = (e.clientY - r.top) / r.height - 0.5;
+            ry(px * 14); rx(-py * 14);
+          });
+          c.addEventListener('mouseleave', function () { rx(0); ry(0); });
+        });
+      }
+
+      /* ---------- Journey timeline ---------- */
+      function initJourney() {
+        var wrap = document.getElementById('wmJourney');
+        var progress = document.getElementById('wmJourneyProgress');
+        if (!wrap) return;
+        var nodes = wrap.querySelectorAll('[data-journey]');
+        if (!nodes.length) return;
+        nodes.forEach(function (n, i) {
+          gsap.fromTo(n, { autoAlpha: 0, x: -22 }, {
+            autoAlpha: 1, x: 0, duration: 0.7, ease: 'power3.out',
+            scrollTrigger: { trigger: n, start: 'top 88%', toggleActions: 'play none none reverse' }
+          });
+        });
+        if (progress) {
+          gsap.fromTo(progress, { height: 0 }, {
+            height: '100%', ease: 'none',
+            scrollTrigger: { trigger: wrap, start: 'top 70%', end: 'bottom 60%', scrub: 0.6 }
+          });
+        }
+      }
+
+      /* ---------- Facilities: mask reveal + 3D tilt + spotlight ---------- */
+      function initFacilities() {
+        document.querySelectorAll('.wm-fac').forEach(function (f) {
+          f.addEventListener('mousemove', function (e) {
+            var r = f.getBoundingClientRect();
+            f.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+            f.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+          });
+        });
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        if (!fine) return;
+        document.querySelectorAll('[data-tilt]:not(.wm-portal):not(.wm-value-inner)').forEach(function (el) {
+          gsap.set(el, { transformPerspective: 900, transformOrigin: 'center' });
+          var rx = gsap.quickTo(el, 'rotationX', { duration: 0.4, ease: 'power3' });
+          var ry = gsap.quickTo(el, 'rotationY', { duration: 0.4, ease: 'power3' });
+          el.addEventListener('mousemove', function (e) {
+            var r = el.getBoundingClientRect();
+            var px = (e.clientX - r.left) / r.width - 0.5;
+            var py = (e.clientY - r.top) / r.height - 0.5;
+            ry(px * 10); rx(-py * 10);
+          });
+          el.addEventListener('mouseleave', function () { rx(0); ry(0); });
+        });
+      }
+
+      /* ---------- Gallery: pinned horizontal + mask reveal ---------- */
+      function initGallery() {
+        var mm = gsap.matchMedia();
+        mm.add('(min-width: 768px)', function () {
+          var section = document.getElementById('gallery');
+          var track = document.getElementById('wmGalleryTrack');
+          var bar = document.getElementById('wmGalleryProgressBar');
+          if (!section || !track) return;
+          var getDist = function () { return Math.max(0, track.scrollWidth - window.innerWidth + 80); };
+          var tween = gsap.to(track, {
+            x: function () { return -getDist(); },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section, start: 'top top', end: function () { return '+=' + (getDist() + 200); },
+              pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+              onUpdate: function (self) { if (bar) gsap.set(bar, { scaleX: self.progress }); }
+            }
+          });
+          track.querySelectorAll('[data-gallery-item]').forEach(function (card) {
+            gsap.fromTo(card, { autoAlpha: 0, scale: 0.9 }, {
+              autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.out',
+              scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 88%', toggleActions: 'play none none reverse' }
+            });
+          });
+          return function () { if (tween.scrollTrigger) tween.scrollTrigger.kill(); tween.kill(); };
+        });
+        mm.add('(max-width: 767px)', function () {
+          document.querySelectorAll('[data-gallery-item]').forEach(function (card, i) {
+            gsap.fromTo(card, { autoAlpha: 0, x: 40 }, {
+              autoAlpha: 1, x: 0, duration: 0.65, ease: 'power3.out', delay: (i % 2) * 0.05,
+              scrollTrigger: { trigger: '#gallery', start: 'top 80%' }
+            });
+          });
+        });
+      }
+
+      /* ---------- Portals: pinned horizontal + counter ---------- */
+      function initPortals() {
+        var mm = gsap.matchMedia();
+        mm.add('(min-width: 768px)', function () {
+          var section = document.getElementById('portals');
+          var track = document.getElementById('wmPortalsTrack');
+          var bar = document.getElementById('wmPortalsProgressBar');
+          var counter = document.getElementById('wmPortalsCounter');
+          if (!section || !track) return;
+          var getDist = function () { return Math.max(0, track.scrollWidth - window.innerWidth + 80); };
+          var tween = gsap.to(track, {
+            x: function () { return -getDist(); },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section, start: 'top top', end: function () { return '+=' + (getDist() + 200); },
+              pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+              onUpdate: function (self) {
+                if (bar) gsap.set(bar, { scaleX: self.progress });
+                if (counter) counter.textContent = Math.min(3, Math.max(1, Math.ceil(self.progress * 3))) + ' / 3';
+              }
+            }
+          });
+          track.querySelectorAll('[data-portal-card]').forEach(function (card) {
+            gsap.fromTo(card, { autoAlpha: 0, scale: 0.94 }, {
+              autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.out',
+              scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 88%', toggleActions: 'play none none reverse' }
+            });
+          });
+          return function () { if (tween.scrollTrigger) tween.scrollTrigger.kill(); tween.kill(); };
+        });
+        mm.add('(max-width: 767px)', function () {
+          document.querySelectorAll('[data-portal-card]').forEach(function (card) {
+            gsap.fromTo(card, { autoAlpha: 0, y: 30 }, {
+              autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out',
+              scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none reverse' }
+            });
+          });
+        });
+      }
+
+      /* ---------- App showcase: phone entrance + screen scrub + 3D rotation ---------- */
+      function initAppShowcase() {
+        var phone = document.getElementById('wmPhone');
+        if (!phone) return;
+        gsap.fromTo(phone, { autoAlpha: 0, y: 60, rotationX: 40 }, {
+          autoAlpha: 1, y: 0, rotationX: 0, duration: 1, ease: 'power3.out',
+          scrollTrigger: { trigger: phone, start: 'top 82%' }
+        });
+        // 3D scroll rotation
+        gsap.to(phone, {
+          rotationY: 18, rotationX: -8, yPercent: -8, ease: 'none',
+          scrollTrigger: { trigger: '#app', start: 'top bottom', end: 'bottom top', scrub: 1 }
+        });
+        // Screen crossfade based on scroll progress within #app
+        var screens = phone.querySelectorAll('[data-screen]');
+        ScrollTrigger.create({
+          trigger: '#app', start: 'top 60%', end: 'bottom 40%', scrub: true,
+          onUpdate: function (self) {
+            var p = self.progress;
+            var active = p < 0.33 ? 0 : p < 0.66 ? 1 : 2;
+            screens.forEach(function (s, i) {
+              gsap.to(s, { opacity: i === active ? 1 : 0, duration: 0.35, ease: 'power2.out', overwrite: true });
+            });
+          }
+        });
+        // initial state
+        screens.forEach(function (s, i) { gsap.set(s, { opacity: i === 0 ? 1 : 0 }); });
+      }
+
+      /* ---------- Achievements: pinned horizontal ---------- */
+      function initAchievements() {
+        var mm = gsap.matchMedia();
+        mm.add('(min-width: 768px)', function () {
+          var section = document.getElementById('achievements');
+          var track = document.getElementById('wmAchTrack');
+          var bar = document.getElementById('wmAchProgressBar');
+          if (!section || !track) return;
+          var getDist = function () { return Math.max(0, track.scrollWidth - window.innerWidth + 80); };
+          var tween = gsap.to(track, {
+            x: function () { return -getDist(); },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section, start: 'top top', end: function () { return '+=' + (getDist() + 200); },
+              pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+              onUpdate: function (self) { if (bar) gsap.set(bar, { scaleX: self.progress }); }
+            }
+          });
+          track.querySelectorAll('[data-ach]').forEach(function (c) {
+            gsap.fromTo(c, { autoAlpha: 0, y: 30 }, {
+              autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out',
+              scrollTrigger: { trigger: c, containerAnimation: tween, start: 'left 88%' }
+            });
+          });
+          return function () { if (tween.scrollTrigger) tween.scrollTrigger.kill(); tween.kill(); };
+        });
+        mm.add('(max-width: 767px)', function () {
+          document.querySelectorAll('[data-ach]').forEach(function (c, i) {
+            gsap.fromTo(c, { autoAlpha: 0, x: 30 }, {
+              autoAlpha: 1, x: 0, duration: 0.6, ease: 'power3.out',
+              scrollTrigger: { trigger: '#achievements', start: 'top 80%' }
+            });
+          });
+        });
+      }
+
+      /* ---------- Marquee + scroll velocity ---------- */
+      var marqueeTween = null;
+      function initMarquee() {
+        var track = document.getElementById('wmMarquee');
+        if (!track) return;
+        marqueeTween = gsap.to(track, { xPercent: -50, ease: 'none', duration: 28, repeat: -1 });
+        var skewTo = gsap.quickTo(track, 'skewX', { duration: 0.3, ease: 'power2.out' });
+        var resetTimer = null;
+        ScrollTrigger.create({
+          start: 0, end: 'max',
+          onUpdate: function (self) {
+            var v = self.getVelocity();
+            var skew = gsap.utils.clamp(-7, 7, v / 260);
+            skewTo(skew);
+            if (marqueeTween) marqueeTween.timeScale(1 + Math.min(2.5, Math.abs(v) / 400));
+            if (resetTimer) clearTimeout(resetTimer);
+            resetTimer = setTimeout(function () { skewTo(0); if (marqueeTween) marqueeTween.timeScale(1); }, 140);
+          }
+        });
+      }
+
+      /* ---------- Hero parallax layers ---------- */
+      function initParallax() {
+        var photo = document.querySelector('[data-hero-photo]');
+        var hero = document.getElementById('hero');
+        if (!hero) return;
+        if (photo) gsap.to(photo, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.to('[data-hero="headline"]', { yPercent: -14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.to('[data-hero="copy"], [data-hero="cta"], [data-hero="points"]', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      }
+
+      /* ---------- Emblem continuous 3D rotation ---------- */
+      function initEmblem() {
+        var em = document.getElementById('wmHeroEmblem');
+        if (!em) return;
+        gsap.to(em, { rotationY: 360, duration: 16, ease: 'none', repeat: -1 });
+        gsap.to(em, { y: -8, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      }
+
+      /* ---------- Custom cursor: follower + label + image preview + trail ---------- */
+      function initCursor() {
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        if (!fine) return;
+        var cursor = document.getElementById('wmCursor');
+        var label = document.getElementById('wmCursorLabel');
+        var img = document.getElementById('wmCursorImg');
+        var t1 = document.getElementById('wmTrail1');
+        var t2 = document.getElementById('wmTrail2');
+        var t3 = document.getElementById('wmTrail3');
+        if (!cursor) return;
+        document.documentElement.classList.add('wm-cursor-ready');
+        var xTo = gsap.quickTo(cursor, 'x', { duration: 0.22, ease: 'power3' });
+        var yTo = gsap.quickTo(cursor, 'y', { duration: 0.22, ease: 'power3' });
+        var lxTo = gsap.quickTo(label, 'x', { duration: 0.26, ease: 'power3' });
+        var lyTo = gsap.quickTo(label, 'y', { duration: 0.26, ease: 'power3' });
+        var ixTo = gsap.quickTo(img, 'x', { duration: 0.32, ease: 'power3' });
+        var iyTo = gsap.quickTo(img, 'y', { duration: 0.32, ease: 'power3' });
+        var tx1 = gsap.quickTo(t1, 'x', { duration: 0.35, ease: 'power3' }); var ty1 = gsap.quickTo(t1, 'y', { duration: 0.35, ease: 'power3' });
+        var tx2 = gsap.quickTo(t2, 'x', { duration: 0.5, ease: 'power3' }); var ty2 = gsap.quickTo(t2, 'y', { duration: 0.5, ease: 'power3' });
+        var tx3 = gsap.quickTo(t3, 'x', { duration: 0.65, ease: 'power3' }); var ty3 = gsap.quickTo(t3, 'y', { duration: 0.65, ease: 'power3' });
+        gsap.set([t1, t2, t3], { opacity: 0.35, scale: 0.8 });
+        window.addEventListener('mousemove', function (e) {
+          xTo(e.clientX); yTo(e.clientY);
+          lxTo(e.clientX); lyTo(e.clientY);
+          ixTo(e.clientX); iyTo(e.clientY);
+          tx1(e.clientX); ty1(e.clientY);
+          tx2(e.clientX); ty2(e.clientY);
+          tx3(e.clientX); ty3(e.clientY);
+          cursor.classList.remove('is-hidden');
+        });
+        window.addEventListener('mouseout', function () { cursor.classList.add('is-hidden'); });
+
+        // Hover targets
+        document.querySelectorAll('a, button, [data-magnetic], .wm-fac, .wm-portal, .wm-update, .wm-gallery-item').forEach(function (el) {
+          el.addEventListener('mouseenter', function () {
+            cursor.classList.add('is-hover');
+            var lbl = el.getAttribute('data-cursor-label');
+            if (lbl && label) { label.textContent = lbl; label.classList.add('show'); }
+            if (el.hasAttribute('data-cursor-img') && img) img.classList.add('show');
+          });
+          el.addEventListener('mouseleave', function () {
+            cursor.classList.remove('is-hover');
+            if (label) label.classList.remove('show');
+            if (img) img.classList.remove('show');
+          });
+        });
+      }
+
+      /* ---------- Magnetic buttons ---------- */
+      function initMagnetic() {
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        if (!fine) return;
+        document.querySelectorAll('[data-magnetic]').forEach(function (el) {
+          el.addEventListener('mousemove', function (e) {
+            var r = el.getBoundingClientRect();
+            var mx = e.clientX - r.left - r.width / 2;
+            var my = e.clientY - r.top - r.height / 2;
+            gsap.to(el, { x: mx * 0.14, y: my * 0.18, duration: 0.3, ease: 'power2.out' });
+          });
+          el.addEventListener('mouseleave', function () {
+            gsap.to(el, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.45)' });
+          });
+        });
+      }
+
+      /* ---------- Section rail ---------- */
+      function initRail() {
+        var defs = [
+          { id: 'hero', label: 'Home' },
+          { id: 'about', label: 'About' },
+          { id: 'values', label: 'Values' },
+          { id: 'journey', label: 'Journey' },
+          { id: 'facilities', label: 'Facilities' },
+          { id: 'gallery', label: 'Gallery' },
+          { id: 'portals', label: 'Portals' },
+          { id: 'app', label: 'App' },
+          { id: 'updates', label: 'Updates' },
+          { id: 'achievements', label: 'Heritage' },
+          { id: 'contact', label: 'Contact' }
+        ].filter(function (s) { return !!document.getElementById(s.id); });
+        if (!defs.length) return;
+        var rail = document.createElement('nav');
+        rail.className = 'wm-rail';
+        rail.setAttribute('aria-label', 'Page sections');
+        defs.forEach(function (s, idx) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'wm-rail-dot' + (idx === 0 ? ' active' : '');
+          b.setAttribute('aria-label', s.label);
+          b.innerHTML = '<span class="wm-rail-tip">' + s.label + '</span>';
+          b.addEventListener('click', function () {
+            var el = document.getElementById(s.id);
+            if (!el) return;
+            if (lenis) lenis.scrollTo(el, { offset: -64, duration: 1.1 });
+            else el.scrollIntoView({ behavior: 'smooth' });
+          });
+          rail.appendChild(b);
+        });
+        document.body.appendChild(rail);
+        var dots = rail.querySelectorAll('.wm-rail-dot');
+        defs.forEach(function (s, i) {
+          var sec = document.getElementById(s.id);
+          ScrollTrigger.create({
+            trigger: sec, start: 'top 50%', end: 'bottom 50%',
+            onToggle: function (self) {
+              if (self.isActive) { for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('active', j === i); }
+            }
+          });
+        });
+      }
+
+      /* ---------- Footer watermark ---------- */
+      function initFooterWatermark() {
+        var wm = document.querySelector('.wm-footer-watermark');
+        var footer = document.getElementById('contact');
+        if (!wm || !footer) return;
+        gsap.fromTo(wm, { yPercent: 35 }, {
+          yPercent: -15, ease: 'none',
+          scrollTrigger: { trigger: footer, start: 'top bottom', end: 'bottom bottom', scrub: true }
+        });
+      }
+
+      /* ---------- Back to top ---------- */
+      function initBackTop() {
+        var btn = document.getElementById('wmBackTop');
+        if (!btn) return;
+        ScrollTrigger.create({
+          start: 0, end: 'max',
+          onUpdate: function (self) {
+            btn.classList.toggle('show', self.scroll() > 500);
+          }
+        });
+        btn.addEventListener('click', function () {
+          if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      /* ---------- Logo-to-navbar transition (after preloader) ---------- */
+      function initLogoMorph() {
+        var em = document.getElementById('wmHeroEmblem');
+        var brandLogo = document.querySelector('.wm-brand-logo');
+        if (!em || !brandLogo) return;
+        // subtle pulse between emblem and brand
+        gsap.to(brandLogo, { scale: 1.08, duration: 1.2, ease: 'sine.inOut', repeat: 1, yoyo: true, delay: 0.2 });
+      }
+
+      /* ---------- Boot ---------- */
+      window.addEventListener('load', function () {
+        initScrollProgress();
+        initSmartNav();
+        initActiveNav();
+        initReveals();
+        initHeadingReveals();
+        initLineReveals();
+        initSvgPathDraw();
+        initStats();
+        initValues();
+        initJourney();
+        initFacilities();
+        initGallery();
+        initPortals();
+        initAppShowcase();
+        initAchievements();
+        initMarquee();
+        initParallax();
+        initHeroOrbs();
+        initHeroParticles();
+        initEmblem();
+        initCursor();
+        initMagnetic();
+        initRail();
+        initFooterWatermark();
+        initBackTop();
+        initLogoMorph();
+
+        if (firstVisit) {
+          runPreloader(function () { playHero(); });
+        } else {
+          // Returning visitor — shorter, calmer intro
+          gsap.set(preloader, { display: 'none' });
+          document.documentElement.classList.remove('wm-loading');
+          playHero();
+        }
+
+        ScrollTrigger.refresh();
+      });
+
+    })(window);
+  </script>
+</body>
+</html>
