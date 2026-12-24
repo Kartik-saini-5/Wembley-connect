@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-auth-theme="classic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wembley Connect — Teacher Login</title>
+  <link rel="icon" href="../../assets/logo/favicon.png">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/portals.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body data-portal="teacher" class="auth-page auth-teacher">
+
+  <div class="auth-ambient" aria-hidden="true">
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
+    <div class="auth-orb auth-orb-3"></div>
+  </div>
+  <div class="auth-particles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="auth-topbar">
+    <span class="auth-theme-label">Theme</span>
+    <div class="auth-theme-switcher" role="group" aria-label="Login theme">
+      <button type="button" class="theme-chip active" data-theme-choice="classic"><i class="dot"></i>Classic</button>
+      <button type="button" class="theme-chip" data-theme-choice="maroon"><i class="dot"></i>Maroon</button>
+      <button type="button" class="theme-chip" data-theme-choice="black-gold"><i class="dot"></i>Gold</button>
+    </div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-brand">
+      <img src="../../assets/logo/wembley-logo.png" alt="Wembley Academy Logo" onerror="this.style.display='none'">
+      <span class="auth-portal-badge">Teacher Portal</span>
+      <h1>Wembley Connect</h1>
+      <p>Wembley Academy, Khatauli · Nursery to Class 12</p>
+    </div>
+
+    <div class="auth-card">
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginId">Teacher Login ID <span class="required">*</span></label>
+          <input class="form-input" id="loginId" name="loginId" placeholder="e.g. TCH-0012" autocomplete="username">
+          <span class="form-help">Issued by school administration only.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="required">*</span></label>
+          <div class="password-field">
+            <input class="form-input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" class="password-toggle" aria-label="Show password" data-toggle-password>
+              <svg class="icon icon-sm"><use href="../../assets/icons/icon-placeholder.svg#icon-lock"></use></svg>
+            </button>
+          </div>
+        </div>
+        <button class="auth-submit-btn" type="submit" id="submitBtn">Sign in as Teacher</button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <a href="student-login.html">Student Login</a>
+      <span>·</span>
+      <a href="admin-login.html">Admin Login</a>
+    </div>
+    <div class="auth-footer">
+      <span>Staff Connect is available only after teacher/admin sign-in.</span>
+    </div>
+  </div>
+
+  <script src="../../js/components/toast.js"></script>
+  <script>
+    (function () {
+      var AUTH_KEY = 'wembley:auth-theme';
+      var PORTAL_KEY = 'wembley:portal-theme';
+      var SESSION_KEY = 'wembley:session';
+      var html = document.documentElement;
+      var chips = document.querySelectorAll('.theme-chip');
+      var currentTheme = 'classic';
+
+      function applyAuthTheme(name) {
+        if (name !== 'maroon' && name !== 'black-gold') name = 'classic';
+        currentTheme = name;
+        html.setAttribute('data-auth-theme', name);
+        html.setAttribute('data-theme', name === 'classic' ? 'light' : name);
+        chips.forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-theme-choice') === name); });
+        try {
+          localStorage.setItem(AUTH_KEY, name);
+          localStorage.setItem(PORTAL_KEY, name);
+        } catch (e) {}
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem(AUTH_KEY) || localStorage.getItem(PORTAL_KEY); } catch (e) {}
+      if (saved === 'maroon' || saved === 'black-gold' || saved === 'classic') applyAuthTheme(saved);
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () { applyAuthTheme(chip.getAttribute('data-theme-choice')); });
+      });
+
+      var pwInput = document.getElementById('password');
+      var pwToggle = document.querySelector('[data-toggle-password]');
+      if (pwToggle && pwInput) {
+        pwToggle.addEventListener('click', function () {
+          var show = pwInput.type === 'password';
+          pwInput.type = show ? 'text' : 'password';
+          pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+      }
+
+      var form = document.getElementById('login-form');
+      var submitBtn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var idEl = document.getElementById('loginId');
+        var pwEl = document.getElementById('password');
+        var loginId = idEl.value.trim().toUpperCase();
+        var password = pwEl.value;
+
+        if (loginId.length < 3) { if (window.Toast) Toast.error('Valid Teacher Login ID enter karein (e.g. TCH-0012)'); idEl.focus(); return; }
+        if (password.length < 4) { if (window.Toast) Toast.error('Password kam se kam 4 characters ka hona chahiye'); pwEl.focus(); return; }
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('btn-loading');
+        submitBtn.textContent = '';
+
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({
+            role: 'teacher',
+            loginId: loginId,
+            name: 'Teacher',
+            theme: currentTheme,
+            loginAt: Date.now()
+          }));
+          localStorage.setItem(PORTAL_KEY, currentTheme);
+          localStorage.setItem(AUTH_KEY, currentTheme);
+        } catch (err) {}
+
+        if (window.Toast) Toast.success('Welcome ' + loginId + ' — Opening Teacher Portal…');
+        setTimeout(function () { window.location.href = '../teacher/dashboard.html'; }, 520);
+      });
+    })();
+  </script>
+</body>
+</html>
